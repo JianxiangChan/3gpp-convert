@@ -22,7 +22,6 @@ manifest.json
 *.docx
 *.pdf
 *.docx.tmp
-eq_*.csv
 eq_work/
 specs/
 data/

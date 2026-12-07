@@ -1,0 +1,59 @@
+# md5,latex
+332deb85d33ece6ecbd20f34ddfe3c85,t_{rnd}
+845469a36aee20ca037bd89156ab9958,E_{RS}
+0d80a95235d15ed9aa8f92de3be051c0,\hat{E}_{S}
+d5721d491a1b9d9badf7ace3bd9472de,I_{o}
+0b1429a6367ae275222537cee51674fb,I_{or}
+1a60f6a1361f2d66005d244cec6c113b,\hat{I}_{or}
+14f60924aa894eeebbe474b6615c33e1,I_{ot}
+4131df76611000cd70c3f39bba32d8b2,L_{CRBs}
+584eb6d3aff2d8c04caedf30cb1d02f4,N_{oc}
+3965f3a4676c52c1f849d7c9e3edf214,N_{oc1}
+625a875061d9bf698153830deb35e2b6,N_{oc2}
+08a00739daddb6c384ca433daad84c60,N_{oc3}
+0849413711a80bd756df902d816e666c,N_{otx}
+d87c35d95b5db1bd965f94a159ba28d4,P
+246934c4e73b41e7f4a7aec447124548,p
+22dd0e14e4d7849c883b31e88899588b,T_{f}=307200\times T_{s}=10\mathrm{ms}
+9277a9cd7a8a98649a79b5854507977d,\mathrm{Nominal\ channel\ spacing}=\left\lfloor\frac{BW_{Channel(1)}+BW_{Channel(2)}-0.1\left|BW_{Channel(1)}-BW_{Channel(2)}\right|}{0.6}\right\rfloor 0.3\ \left[\mathrm{MHz}\right]
+3158e545f8b3d8e06693b7be6a93d31b,\left\lceil N_{\mathrm{RB}}^{\mathrm{UL}}/2\right\rceil
+d41d5138f996c93571e1e83a2af0d7ac,\overline{\mathrm{EVM}}_{\mathrm{DMRS}}
+49eb967fe889ea79059b291f18d7486c,"\max\left\{-25-10\cdot\log_{10}\left(N_{RB}/L_{CRBs}\right),20\cdot\log_{10}\mathrm{EVM}-3-5\cdot\left(\left|\Delta_{RB}\right|-1\right)/L_{CRBs},-57\mathrm{dBm}/180\mathrm{kHz}-P_{RB}\right\}"
+6a9f3763f3c568eaac2e6581e803b54f,N_{RB}
+b73ed15fa78b54641b7bbed62a7fd63d,N_{RB}
+a43e2cd28c32054fa86b9b6d3e07f694,L_{CRBs}
+3f23533d3bfd26f79e3b62949229d7d5,N_{RB}
+0e60b1b06272ce11b26acd1ae2c551ae,\mathrm{EVM}
+867ad21587506eb3d42fc77f2af73183,\Delta_{RB}
+55f287295ce2ac13ec763d92ceb3371a,\Delta_{RB}=1
+31dc23ce1fea467c71ff9ba831c6d227,\Delta_{RB}=-1
+4f085d5de591e30ab0788c63a657af3f,P_{RB}
+96a069a232c2133d9027805ef98fd6e7,L_{CRBs}
+b9a82749a01aacfa8275f06f098d0d71,\left\lfloor N_{RB}/2-1 \right\rfloor
+fa3616b8f8db3521530887fae5dc21b6,\left\langle \mathrm{REF}\hat{I}_{or} \right\rangle=P_{\mathrm{REFSENS}}\left(N_{sc}^{RB}N_{RB}\Delta f\right)^{-1}
+ab9336d778cb1beba6154f7ddd4e9b0d,\left\lfloor \mathrm{F}_{\mathrm{interferer}}/0.015+0.5 \right\rfloor 0.015+0.0075
+30c6641195416ec86b35d1785c229210,\left\lfloor \mathrm{F}_{\mathrm{interferer}}/0.015+0.5 \right\rfloor 0.015+0.0075
+fbda9ae5d3e46077dca70b72ffd46114,\left\lfloor \mathrm{F}_{\mathrm{interferer}}/0.015+0.5 \right\rfloor 0.015+0.0075
+53a021a79d04c1da189bc51200a652c3,"\max\left(24, 6\cdot\left\lceil N_{RB}/6 \right\rceil\right)"
+6c3481e3a07e6b4d09597d6e787f3538,N_{RB}
+70cfa7e23ecb6eed7c2a2036ef7e843e,"\mathrm{max}\left(8,\left\lceil\left(N_{RB}+2\cdot L_{CRBs}\right)/8\right\rceil\right)"
+1438d8aaeb664667d727906fda152977,N_{RB}
+4fa4f78c0bb9a1f32770c7f9d63878e4,"\mathrm{max}\left(24,6\cdot\left\lceil N_{RB}/6\right\rceil\right)"
+c43cf0d906c0de746ffdc76360896954,"\mathrm{max}\left(24,6\cdot\left\lceil N_{RB,agg}/6\right\rceil\right)"
+26fc4d44e8de4d1ee92d259117d7486f,"N_{RB,agg}"
+b71d27d9db7fdfc9589b0e343c5f953b,"\mathrm{max}\left(8,\left\lceil\left(N_{RB,agg}+2\cdot L_{CRBs}\right)/8\right\rceil\right)"
+b7c3aee65b6c4285e74cc45e5a345f95,"N_{RB,agg}"
+a8f86536df83507d24c37d9f749afc39,\left\lfloor \mathrm{F}_{\mathrm{interferer}}/0.015+0.5\right\rfloor 0.015+0.0075
+ae3a30250692190d7c79d9f356f4d267,SNR=\frac{\hat{E}_s^{(1)}+\hat{E}_s^{(2)}}{N_{oc}^{(1)}+N_{oc}^{(2)}}
+bc0887a12ceeea3245c4d33122cc1e71,\rho_A
+dedcc656480e4df2562317006ba10a86,\rho_B
+2fb90832a3e3486133eef330f2e5ebda,N_{oc}
+f063a05de86bf2430f484ee9c08b7967,P_B=0
+1438d652728d71b1ec65e90d161ce2f9,\rho_B
+1c2e98ccb3c9b687d796ebbc04ae28dc,N_{oc}
+cb6eaadfe23d8f39bac962944eeadf8b,P_{B}=0
+07655080a60556e7fedac93b7bdf425d,P_{B}=1
+c8dde165935fb3fd537a6fe6f6b5996f,P_{B}=1
+c3a65c12dbe16eec1aef91a8d41a7835,P_{B}=1
+8bf02288e4464a9f9be9370bab6a43a1,29\le I_{\mathrm{MCS}}\le 31
+1c4de53025f7cc4dfd7e2f75298ab7b4,P_{B}=1
