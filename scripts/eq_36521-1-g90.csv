@@ -1,2 +1,0 @@
-"# md5,latex"
-9277a9cd7a8a98649a79b5854507977d,\mathrm{Nominal\ channel\ spacing}=\left\lfloor\frac{BW_{\mathrm{Channel}(1)}+BW_{\mathrm{Channel}(2)}-0.1\left|BW_{\mathrm{Channel}(1)}-BW_{\mathrm{Channel}(2)}\right|}{0.6}\right\rfloor 0.3\ \left[\mathrm{MHz}\right]
