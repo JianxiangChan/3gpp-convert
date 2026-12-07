@@ -43,14 +43,30 @@ scripts/
 ## Quick start
 
 ```bat
-:: 0) .doc -> .docx (records page count)
-powershell -ExecutionPolicy Bypass -File scripts\doc2docx.ps1 -Path input.doc
+:: DIR  = folder containing the source doc;  STEM = source filename
+:: WORK = %DIR%\%STEM%_work   (all intermediates)
 
-:: 1) convert (equation map is optional; unmapped equations stay as images)
-python -I scripts\docx2md.py input.docx out.md --eq-map eq_<spec>.csv
+:: 0) .doc -> .docx  -> WORK
+powershell -ExecutionPolicy Bypass -File scripts\doc2docx.ps1 -Path "%DIR%\%STEM%.doc" -OutPath "%WORK%\%STEM%.docx"
 
-:: 2) validate against the source DOCX
-python -I scripts\validate.py input.docx out.md --eq-map eq_<spec>.csv --json validation.json
+:: 1) convert  -> final md/media written next to the source doc
+python -I scripts\docx2md.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" --eq-map eq_<spec>.csv
+
+:: 2) validate against the source DOCX  -> WORK
+python -I scripts\validate.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" --json "%WORK%\validation.json"
+```
+
+### Output layout
+
+Final deliverables stay **next to the source document**; every intermediate goes into a per-document work folder, so shipping is just the `.md` + `_media/`:
+
+```
+DIR\
+  <STEM>.doc
+  <STEM>_docx2md.md            # deliverable
+  <STEM>_docx2md_media\        # deliverable images
+  <STEM>_work\                 # intermediates: docx, manifest, validation, findings,
+                               # acceptance, eq_work\, pairs\, profile/verdicts …
 ```
 
 ### Equations (OLE objects)
@@ -60,7 +76,7 @@ python -I scripts\validate.py input.docx out.md --eq-map eq_<spec>.csv --json va
 To build/extend a map:
 
 ```bat
-python -I scripts\eq_inventory.py input.docx eq_work        :: md5 + previews + inventory.csv
+python -I scripts\eq_inventory.py "%WORK%\%STEM%.docx" "%WORK%\eq_work"   :: md5 + previews + inventory.csv
 :: transcribe the preview images to LaTeX (see reference/agents.md), then:
 python -I scripts\merge_eq.py eq_work\inventory.csv eq_<spec>.csv proposals\*.csv
 ```

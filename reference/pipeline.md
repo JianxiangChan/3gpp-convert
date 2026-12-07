@@ -2,6 +2,14 @@
 
 `TOOLS = scripts`（skill 根目录下的 `scripts/`，下文 `%TOOLS%` 即指此处）
 
+## 目录约定（每份文档）
+
+`DIR` = 源 doc 目录，`STEM` = 源文件名，`WORK = DIR\<STEM>_work`：
+
+- **最终产物**：`DIR\<STEM>_docx2md.md` + `DIR\<STEM>_docx2md_media\`
+- **中间产物**：全部在 `WORK\`（`<STEM>.docx`、manifest/validation/findings/acceptance、`eq_work\`、`pairs\`、profile/verdicts 等）
+- 脚本参数：`--json` / `outdir` / `pairs_dir` / `eq_work` 指向 `%WORK%`；`docx2md` 的 `out.md` 指向 `%DIR%\<STEM>_docx2md.md`。
+
 ---
 
 ## 工序 0：入库
@@ -19,7 +27,7 @@ $doc.SaveAs2($docxPath, 12)     # 12 = wdFormatXMLDocument
 $doc.Close($false); $app.Quit()
 ```
 
-3. 记录统计并写入 `manifest.json`：
+3. 记录统计并写入 `%WORK%\manifest.json`：
 
 ```powershell
 $doc.Repaginate()
@@ -37,12 +45,12 @@ $doc.ComputeStatistics(2)        # 页数
 使用 `docx2md.py`（原生 DOCX 解析，唯一转换后端）：
 
 ```bash
-python -I %TOOLS%\docx2md.py <docx> <out.md> --eq-map %TOOLS%\eq_<spec>.csv
+python -I %TOOLS%\docx2md.py "%WORK%\<STEM>.docx" "%DIR%\<STEM>_docx2md.md" --eq-map %TOOLS%\eq_<spec>.csv
 ```
 
 产出：
-- `<out>.md`
-- `<out>_media/`（本地图片，WMF/EMF 已转 PNG，按内容去重）
+- `%DIR%\<STEM>_docx2md.md`（最终 Markdown）
+- `%DIR%\<STEM>_docx2md_media/`（最终图片，WMF/EMF 已转 PNG，按内容去重）
 - 控制台统计：`tables/images/equations/chars`
 
 **门禁 G1**：进程正常退出，md 非空。

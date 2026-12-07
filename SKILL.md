@@ -42,6 +42,32 @@ python -I %TOOLS%\docx2md.py <input.docx> <out.md> --eq-map %TOOLS%\eq_<spec>.cs
 
 > 本 skill 只使用 docx2md（原生 DOCX 解析）；不采用 PDF/图像识别型转换器：它会拆分表格、公式为概率输出（命令粘连、丢下标等），保真度不足。
 
+## 目录约定（每份文档）
+
+- `DIR` = 源 doc 所在目录；`STEM` = 源文件名（不含扩展名）；`WORK` = `DIR\<STEM>_work`
+
+```
+DIR\
+  <STEM>.doc                      # 源文件
+  <STEM>_docx2md.md               # ✅ 最终 Markdown
+  <STEM>_docx2md_media\           # ✅ 最终图片
+  <STEM>_work\                    # 🗂 全部中间产物
+    <STEM>.docx                   #   .doc→.docx 中间件
+    manifest.json
+    validation.json
+    findings.json
+    acceptance.md
+    profile.json / verdicts.json
+    eq_work\                      #   inventory.csv / previews / proposals / render / compare
+    pairs\                        #   视觉对照图 + pairs.json
+```
+
+规则：
+- **最终产物**只有 `<STEM>_docx2md.md` 与 `<STEM>_docx2md_media\`，直接放 `DIR`，交付/入库用这两个。
+- **一切中间产物**（`.docx`、manifest、validation、findings、acceptance、eq_work、pairs、profile、verdicts 等）放 `WORK`；交付时整目录丢弃即可。
+- 所有脚本的 `--json`、`outdir`、`pairs_dir`、`eq_work` 等参数一律指向 `%WORK%`；`docx2md` 的 `out.md` 指向 `%DIR%\<STEM>_docx2md.md`。
+- 多分册共用同一 `DIR` 时，靠 `<STEM>_work` 天然隔离。
+
 ## 工序总览
 
 | # | 工序 | 执行者 | 关键产出 | 门禁 |
@@ -87,18 +113,22 @@ python -I %TOOLS%\docx2md.py <input.docx> <out.md> --eq-map %TOOLS%\eq_<spec>.cs
 ## 快速开始
 
 ```powershell
-# 0) .doc → .docx（WPS COM），并记录页数/表数
-powershell -ExecutionPolicy Bypass -File %TOOLS%\doc2docx.ps1 -Path input.doc
+# 约定：DIR=源目录, STEM=文件名, WORK=%DIR%\%STEM%_work
+# 0) .doc → .docx（WPS COM）→ WORK
+powershell -ExecutionPolicy Bypass -File %TOOLS%\doc2docx.ps1 -Path "%DIR%\%STEM%.doc" -OutPath "%WORK%\%STEM%.docx"
 
-# 1) 转换
-python -I %TOOLS%\docx2md.py input.docx out.md --eq-map %TOOLS%\eq_36xxx.csv
+# 1) 转换：最终 md/media 写到 DIR
+python -I %TOOLS%\docx2md.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" --eq-map %TOOLS%\eq_<spec>.csv
 
-# 2) 结构校验（对源 docx）
-python -I %TOOLS%\validate.py input.docx out.md --json validation.json
+# 2) 结构校验 → WORK
+python -I %TOOLS%\validate.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" --json "%WORK%\validation.json"
 
-# 4.5) 视觉对照
-python -I %TOOLS%\visual_pairs.py input.docx out.md eq.csv pairs_dir --pdf input.pdf
-#      然后由视觉核对员读取 pairs_dir\pairs.json 与其中图片
+# 3) 公式清点 → WORK\eq_work
+python -I %TOOLS%\eq_inventory.py "%WORK%\%STEM%.docx" "%WORK%\eq_work"
+
+# 4.5) 视觉对照 → WORK\pairs
+python -I %TOOLS%\visual_pairs.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" eq.csv "%WORK%\pairs" --pdf "%WORK%\source.pdf"
+#      然后由视觉核对员读取 %WORK%\pairs\pairs.json 与其中图片
 ```
 
 ## 失败处理
