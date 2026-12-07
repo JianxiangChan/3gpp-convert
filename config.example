@@ -1,0 +1,8 @@
+# Optional environment variables (not required; paths are normally passed as CLI args).
+# Copy to .env / your shell profile if you prefer.
+
+# Directory containing the bundled scripts (default: ./scripts)
+TOOLS=./scripts
+
+# Directory holding your eq_<spec>.csv formula maps (you supply these)
+EQ_DIR=./eq

@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+package-lock.json
+
+# Generated conversion artifacts
+*_media/
+*.zip
+*_content_list.json
+validation*.json
+findings.json
+manifest.json
+*.log
+
+# Do not commit 3GPP specifications or their derivative data
+*.doc
+*.docx
+*.pdf
+*.docx.tmp
+eq_*.csv
+eq_work/
+specs/
+data/
+out/
+*.md.out
+
+# Tool scratch
+.playwright-mcp/
+_probe/
