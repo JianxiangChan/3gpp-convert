@@ -304,6 +304,62 @@ def wmf_to_png(src, dst, scale=2):
         return False
 
 
+def emphasis_delim(s):
+    """Return the outer markdown emphasis delimiter of a complete span.
+
+    run() wraps each Word run on its own, so "**A**" and "**B**" are both
+    complete spans.  '***' must be tested before '**' and '*' because
+    "***A***" also starts/ends with "**".
+    """
+    for d in ('***', '**', '*'):
+        if len(s) > 2 * len(d) and s.startswith(d) and s.endswith(d):
+            if d == '**' and (s.startswith('***') or s.endswith('***')):
+                continue
+            if d == '*' and (s.startswith('**') or s.endswith('**')):
+                continue
+            return d
+    return None
+
+
+def merge_emphasis(out, s):
+    """Merge ``s`` into ``out[-1]`` when both are the same emphasis span.
+
+    Word splits one bold phrase into several runs (rsid, proofing language,
+    spell-check, ...), which would otherwise emit "**A ****B**" and make
+    CommonMark show literal asterisks.  Formula/image pieces are not complete
+    emphasis spans, so they naturally break the merge and are never crossed.
+
+    Boundary spaces must stay outside the delimiters: CommonMark refuses to
+    close "**... **" when the closing run is preceded by whitespace.
+    """
+    if not out:
+        return False
+    s_lead_len = len(s) - len(s.lstrip(' '))
+    s_lead = s[:s_lead_len]
+    s_rest = s[s_lead_len:]
+    s_body = s_rest.rstrip(' ')
+    s_trail = s_rest[len(s_body):]
+    d = emphasis_delim(s_body)
+    if not d:
+        return False
+    prev = out[-1]
+    p_lead_len = len(prev) - len(prev.lstrip(' '))
+    prev_lead = prev[:p_lead_len]
+    prev_rest = prev[p_lead_len:]
+    prev_body = prev_rest.rstrip(' ')
+    prev_trail = prev_rest[len(prev_body):]
+    if emphasis_delim(prev_body) != d:
+        return False
+    inner = prev_body[len(d):-len(d)] + prev_trail + s_lead + s_body[len(d):-len(d)]
+    lead = inner[:len(inner) - len(inner.lstrip(' '))]
+    trail = inner[len(inner.rstrip(' ')):] + s_trail
+    core = inner.strip(' ')
+    if not core:
+        return False
+    out[-1] = prev_lead + lead + d + core + d + trail
+    return True
+
+
 class Conv:
     def __init__(self, path, outmd, eqmap=None):
         self.z = zipfile.ZipFile(path)
@@ -317,6 +373,7 @@ class Conv:
         self.img_cache = {}
         self.emitted_media = set()
         self.image_ignore = set()
+        self.stem = os.path.splitext(os.path.basename(path))[0]
         _ign = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             'image_ignore.csv')
         if os.path.exists(_ign):
@@ -324,8 +381,16 @@ class Conv:
             with open(_ign, encoding='utf-8-sig', newline='') as f:
                 for row in _csv.DictReader(f):
                     m = (row.get('md5') or '').strip().lower()
-                    if m:
-                        self.image_ignore.add(m)
+                    if not m:
+                        continue
+                    # A note may start with "<doc stem>: ...".  The same image
+                    # bytes can occur in several specs, so an entry documented
+                    # for one document must not silently drop it elsewhere.
+                    note = row.get('note') or ''
+                    mo = re.match(r'^\s*([A-Za-z0-9_.\-]+)\s*:\s', note)
+                    if mo and mo.group(1) != self.stem:
+                        continue
+                    self.image_ignore.add(m)
         self.eqmap = eqmap or {}
         self.omml_skip = set()
         _ignore = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -354,7 +419,11 @@ class Conv:
             if t in (M + 'rPr', M + 'ctrlPr') or t.endswith('Pr'):
                 continue
             out.append(self.omml_node(ch))
-        return ''.join(out)
+        s = ''.join(out)
+        # Word can split one number across runs with different math styles
+        # ("3" roman + "0720" default) -> "\mathrm{3}0720".  Merge the single
+        # roman digit back into the plain number; rendering is unchanged.
+        return re.sub(r'\\mathrm\{([0-9])\}(?=[0-9])', r'\1', s)
 
     def omml_node(self, el):
         if el is None:
@@ -494,20 +563,40 @@ class Conv:
                 continue
             if not s:
                 continue
+            # Ignore trailing emphasis markers / closing sub/sup tags when
+            # looking at the previous piece: "*$i$*" ends with a visible
+            # formula, and "*port*" ends with a visible letter.
+            prev = out[-1] if out else ''
+            prev_tail = re.sub(r'(?:</?(?:sub|sup)>|\*)+$', '', prev) if prev else ''
             # An OLE formula image carries its own right-hand padding in Word;
             # adjacent text (e.g. "$N_{oc}$at antenna port") needs a literal
             # space in Markdown or the two run together. Only split when the
             # previous piece ends in a *closed* inline formula ("$...$").
-            if (out and s[0].isalnum() and out[-1].endswith('$')
-                    and not out[-1].endswith('$$')
-                    and out[-1].count('$') % 2 == 0):
+            if (prev and s[0].isalnum() and prev_tail.endswith('$')
+                    and not prev_tail.endswith('$$')
+                    and prev_tail.count('$') % 2 == 0):
                 out.append(' ')
+            # The same image also carries left-hand padding: text immediately
+            # before an inline formula needs a space too ("port$p$" ->
+            # "port $p$").  Only when the previous visible character is a
+            # letter; tight forms such as "2i" or "x$^{2}$" must stay glued.
+            mopen = re.match(r'^(?:\*+)?\$([^$]*)', s)
+            if (prev_tail and prev_tail[-1].isalpha() and mopen
+                    and s.count('$') % 2 == 0):
+                first = mopen.group(1).lstrip()
+                if first and not first.startswith(('^', '_')):
+                    out.append(' ')
             # Two adjacent inline formulas would render as "$A$$B$": the "$$"
             # is read as display math (breaks the cell and hides the text
             # between them).  Separate them with one space.
-            if (out and s[0] == '$' and out[-1].endswith('$')
-                    and not out[-1].endswith('$$') and out[-1].count('$') % 2 == 0):
+            if (prev and re.match(r'^(?:\*+)?\$', s) and prev_tail.endswith('$')
+                    and not prev_tail.endswith('$$') and prev_tail.count('$') % 2 == 0):
                 out.append(' ')
+            # Merge adjacent pieces that carry the same emphasis wrapper
+            # ("**A**" + "**B**" -> "**AB**"), otherwise CommonMark sees the
+            # "****" boundary as literal asterisks.
+            if merge_emphasis(out, s):
+                continue
             out.append(s)
         return ''.join(out)
 
@@ -548,11 +637,30 @@ class Conv:
         if rpr is not None:
             va = rpr.find(W + 'vertAlign')
             if va is not None:
+                # Word keeps superscript/subscript formatting on whitespace
+                # runs (e.g. a superscript tab after "Note 1:", or a bold
+                # subscript space left by editing).  Those carry no visible
+                # content, so wrapping them yields an empty "<sup> </sup>" /
+                # "<sub></sub>" that only pollutes text extraction.  Keep the
+                # whitespace, drop the wrapper (and the bold/italic noise).
+                if not re.sub(r'<[^>]+>', '', s).strip():
+                    return s
                 s = ('<sub>%s</sub>' if va.get(W + 'val') == 'subscript' else '<sup>%s</sup>') % s
-            if rpr.find(W + 'b') is not None:
-                s = '**%s**' % s
-            if rpr.find(W + 'i') is not None:
-                s = '*%s*' % s
+            if rpr.find(W + 'b') is not None or rpr.find(W + 'i') is not None:
+                # CommonMark cannot close emphasis whose content ends in
+                # whitespace ("*$i$ *", "**A **"): keep boundary spaces
+                # outside the markers.  Text-only spans become plain spaces.
+                lead = s[:len(s) - len(s.lstrip())]
+                trail = s[len(s.rstrip()):]
+                core = s.strip()
+                if core:
+                    if rpr.find(W + 'b') is not None:
+                        core = '**%s**' % core
+                    if rpr.find(W + 'i') is not None:
+                        core = '*%s*' % core
+                    s = lead + core + trail
+                else:
+                    s = lead + trail
         return s
 
     def drawing(self, d):
@@ -682,6 +790,10 @@ class Conv:
             # cell text and fail the cell-text gate.
             if in_cell:
                 return body
+            # A Word soft line break (w:br) inside a heading is layout only.
+            # Emitting "<br/>" would put it into the heading text and anchor
+            # ("## <br/>4.2 Frame structure type 2"); collapse it to a space.
+            body = re.sub(r'(?:\s*<br\s*/?>\s*)+', ' ', body).strip()
             # Letter-numbered clause labels (A.1, B.2.4, G.X.3) carry their own
             # number and depth; never feed them to the decimal auto-number rule.
             ma = re.match(r'^([A-Z](?:\.[A-Za-z0-9]+)+)(?=\s|[A-Z][a-z])', body)

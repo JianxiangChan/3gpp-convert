@@ -45,9 +45,28 @@ def fit(im, bw, bh):
     s = min(bw / max(w, 1), bh / max(h, 1), 1.0)
     return im.resize((max(1, int(w * s)), max(1, int(h * s))), Image.LANCZOS)
 
+import re
+
+def is_blank_latex(tex):
+    """True when the LaTeX carries no visible content: '' or whitespace-only
+    markup such as '\\mathrm{\\ }' produced by a space-only OMML run."""
+    t = (tex or '').strip()
+    if not t:
+        return True
+    t = re.sub(r'\\mathrm\s*', '', t)
+    t = re.sub(r'\\[ ,;:!]', '', t)
+    t = re.sub(r'[{}$\s]', '', t)
+    return not t
+
 man = []
+skipped_empty = 0
 for it in loc:
     oid, page = it['id'], it['page']
+    # OMML that converts to empty LaTeX (e.g. an equation holding only a
+    # space) has nothing to verify and no render to pair with -- skip it.
+    if is_blank_latex(it.get('latex')):
+        skipped_empty += 1
+        continue
     if page and it['crop']:
         pg = pdf[page - 1]
         r = fitz.Rect(it['crop'])

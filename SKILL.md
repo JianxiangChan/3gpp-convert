@@ -31,6 +31,9 @@ TOOLS = scripts                 # 本 skill 自带脚本目录；下文 %TOOLS% 
   omml_pairs.py            # OMML 公式：源 PDF 裁剪 vs LaTeX 渲染（locate.json/items.json）
   compose_omml.py          # OMML 公式：合成对照图（供视觉核对员）
   batch_prepare.py         # 批量/语料模式：转换全部文档 + 全局去重 + 拼版 + assignments
+  dedupe_omml.py           # 批量模式：OMML 按 (文档, LaTeX) 去重，保留代表项
+  dup_verdicts.py          # 批量模式：重复项继承代表项 verdict（finalize 前运行）
+  splice_omml_items.py     # 批量模式：某文档的 OMML 对照后补产出时，补进 assignments
   batch_finalize.py        # 批量/语料模式：合并 verdict → equations.csv + 重转 + 验收
   render_src.py            # 并行渲染 docx 内所有图片（OLE/pict/drawing）→ PNG
   compose_sheets.py        # 批量拼版（公式/图片公式/插图）
@@ -210,8 +213,14 @@ $ROOT = "D:\ShaneChen\3GPP\R14"   # 其下是各规范子目录
 # 1) 准备：.doc→.docx、转换、校验、清点、全局去重、渲染、拼版、分配（不调用 agent）
 python -I %TOOLS%\batch_prepare.py "$ROOT" --workers 4
 
+# 1.5) OMML 去重：同一文档内 LaTeX 相同的条目只复核一条，其余标 duplicate
+python -I %TOOLS%\dedupe_omml.py "$ROOT"
+
 # 2) 复核：一个会话里按 %ROOT%\corpus\assignments\*.json 起子 agent
 #    verdict 写到 %ROOT%\corpus\reviews\*.json
+
+# 2.5) 重复项继承代表项 verdict（复核完成后、finalize 之前跑）
+python -I %TOOLS%\dup_verdicts.py "$ROOT"
 
 # 3) 收尾：合并 verdict → equations.csv，重转全部文档，写验收
 python -I %TOOLS%\batch_finalize.py "$ROOT"
@@ -224,6 +233,8 @@ python -I %TOOLS%\scan_picture_formulas.py "$ROOT"
 > 大尺寸公式图片会被 `batch_prepare.build_queue` 的尺寸启发式判成 `figure`，只做“图是否完整”的核对，**不会转写**。每轮批量必须跑 3.5 扫描，否则这批公式会一直是图片。
 
 - 队列按 **MTEF 流哈希**和**图片 md5** 全局去重，同一公式跨规范只复核一次。
+- **OMML 按 (文档, LaTeX) 去重**：3GPP 里同一公式在几十个 clause 反复出现，重复项不重复送审；`dedupe_omml.py` 保留代表项、其余记入 `corpus/omml_dupes.json`，`dup_verdicts.py` 让重复项继承代表项 verdict（evidence 写明代表项 id，可审计）。验收报告须注明该规则。
+- 定位 OMML 公式时 `omml_pairs.py` 用 `token→页码` 倒排索引，只在可能含该公式的页里搜索，语义不变、大文档快数倍；不要在 900 页文档里逐条全页扫描。
 - `mtef` 拼 10 条/张；`image`（无 MTEF 的图片公式）4 条/张、需要看图转写；`figure` 6 张/图。
 - `batch_prepare.py` 不调用 agent；`batch_finalize.py` 会备份 `equations.csv`、冲突不覆盖、追加 audit。
 - 详细数据契约见 `reference/batch.md`；批量复核 prompt 见 `reference/agents.md`。

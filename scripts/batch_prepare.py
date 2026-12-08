@@ -297,21 +297,28 @@ def prepare_omml(corpus, docs, workers):
             continue
         w = rec['work']
         pdf = os.path.join(w, 'source.pdf')
-        if not os.path.exists(pdf):
-            run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass',
-                 '-File', os.path.join(TOOLS, 'doc2pdf.ps1'),
-                 '-Path', rec['docx'], '-OutPath', pdf], timeout=1800)
-        if not os.path.exists(pdf):
-            log('OMML: no PDF for %s' % rec['stem'])
-            continue
-        run([PY, '-I', os.path.join(TOOLS, 'omml_pairs.py'), w, rec['docx'], pdf])
         op = os.path.join(w, 'eq_work', 'omml_pairs')
-        items_json = os.path.join(op, 'items.json')
-        if os.path.exists(items_json):
-            run(['node', os.path.join(TOOLS, 'eqrender', 'render_batch.js'),
-                 items_json, os.path.join(op, 'render')])
-        run([PY, '-I', os.path.join(TOOLS, 'compose_omml.py'), w])
         man = os.path.join(op, 'manifest.csv')
+        # idempotent resume: a completed manifest means pairs+render+compose
+        # are already on disk; re-running them costs minutes per document.
+        if not os.path.exists(man):
+            if not os.path.exists(pdf):
+                lock = pdf + '.lock'
+                while os.path.exists(lock):
+                    time.sleep(10)
+            if not os.path.exists(pdf):
+                run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass',
+                     '-File', os.path.join(TOOLS, 'doc2pdf.ps1'),
+                     '-Path', rec['docx'], '-OutPath', pdf], timeout=1800)
+            if not os.path.exists(pdf):
+                log('OMML: no PDF for %s' % rec['stem'])
+                continue
+            run([PY, '-I', os.path.join(TOOLS, 'omml_pairs.py'), w, rec['docx'], pdf])
+            items_json = os.path.join(op, 'items.json')
+            if os.path.exists(items_json):
+                run(['node', os.path.join(TOOLS, 'eqrender', 'render_batch.js'),
+                     items_json, os.path.join(op, 'render')])
+            run([PY, '-I', os.path.join(TOOLS, 'compose_omml.py'), w])
         if os.path.exists(man):
             with open(man, encoding='utf-8-sig', newline='') as f:
                 for r in csv.DictReader(f):

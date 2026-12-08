@@ -7892,3 +7892,275 @@ ea6f23dcdcedfd33e497feaab1df80b8,RIV=N_{\text{RB}}^{\text{UL}}\left(L_{\text{CRB
 7c5fe54283dd006aed54b426188d88d7,"P_{\text{O\_NOMINAL\_NPUSCH},c}(1)",R14 picture-formulas,transcribe+visual,2026-12-08
 63894c9b847a9f9d64c599010e283896,"P_{\text{O\_UE\_NPUSCH},c}(1)",R14 picture-formulas,transcribe+visual,2026-12-08
 da2bba8428f7b38d1669bd861d2c6288,\geq,36133-eo0_s00-11 isolated >= fragment,user-decision,2026-12-08
+6782e45513e52be6648d5bbac1a2123b,"t_{ue,follow1,follow2}",36521_batch/batch,batch-agent,2026-12-07
+173a9017b74a5faf26961c1692df9b87,"n_{\mathrm{NB}}=0,\ldots ,N_{\mathrm{NB}}^{\mathrm{UL}}-1",36521_batch/batch,batch-agent,2026-12-07
+3c8bcec010ddea9e88e1a010cdbb587e,L_{CRB},36521_batch/batch,batch-agent,2026-12-07
+590b27f57c6f20321897526ba6bcfc94,"\begin{array}{c}\max\left\{ -25-10\cdot\log_{10}(N_{RB}/L_{CRB}), \right.\\20\cdot\log_{10}EVM-3-5\cdot(\left| \Delta_{RB} \right|-1)/L_{CRB},\\\left. -57dBm/180kHz-P_{RB} \right\}\end{array}",36521_batch/batch,batch-agent,2026-12-07
+14d292fedf8fbc9f1d0761908b5a5ea8,"\begin{array}{c}\max\left\{ -25-10\cdot\log_{10}(N_{RB}/L_{CRB}), \right.\\20\cdot\log_{10}EVM-3-5\cdot(\left| \Delta_{RB} \right|-1)/L_{CRB},\\\left. -57dBm/180kHz-P_{RB} \right\}\end{array}",36521_batch/batch,batch-agent,2026-12-07
+cb12ba24987088c0c7cab8c4b6826eae,RIV=1,36521_batch/batch,batch-agent,2026-12-07
+328c6e543338687aecba3baa8aafbf9d,n_{PRB}=98,36521_batch/batch,batch-agent,2026-12-07
+c34edc36b60ef40beb98a6da694390d5,RIV=5,36521_batch/batch,batch-agent,2026-12-07
+1ad77a91a90a6ab8d0baa689bdc2635f,f_{UL}^{LB}=\left\lfloor f_{DL}^{HB}/0.3 \right\rfloor0.1,36521_batch/batch,batch-agent,2026-12-07
+95adde009277cf555a9354809e6fc17f,F_{UL\_low}^{LB}+BW_{Channel}^{LB}/2\leq f_{UL}^{LB}\leq F_{UL\_high}^{LB}-BW_{Channel}^{LB}/2,36521_batch/batch,batch-agent,2026-12-07
+79627764a2361c1257285e70b462852d,f_{UL}^{LB}=\left\lfloor f_{DL}^{HB}/0.2 \right\rfloor0.1,36521_batch/batch,batch-agent,2026-12-07
+18cf2bd0a1fcf3cb2544a4dbfa855a42,2f_{UL}^{LB},36521_batch/batch,batch-agent,2026-12-07
+8de712399a12487f14e62806fc671a73,f_{UL}^{LB}=\left\lfloor f_{DL}^{HB}/0.4 \right\rfloor0.1,36521_batch/batch,batch-agent,2026-12-07
+a281f98ba7e6fb21cc7b3a81514dd826,"\left\lfloor F_{\mathrm{Interferer,case1}}(\mathrm{Offset})/0.015+0.5\right\rfloor 0.015+0.0075",36521_batch/batch,batch-agent,2026-12-07
+1220d6e0d74f707eb4ebe88f856b6c93,"\left\lfloor F_{\mathrm{Interferer,case2}}(\mathrm{Offset})/0.015+0.5\right\rfloor 0.015+0.0075",36521_batch/batch,batch-agent,2026-12-07
+c7dffcec6ed2a29509b020c44a06c3e8,"\left\lfloor \left|F_{\mathrm{uw}}(\mathrm{offset\ for\ }\Delta f=15\,\mathrm{kHz})\right|/0.015+0.5\right\rfloor 0.015+0.0075",36521_batch/batch,batch-agent,2026-12-07
+5517f764df444620c51015be67dad2db,"\left\lfloor \left|F_{\mathrm{uw}}(\mathrm{offset\ for\ }\Delta f=15\,\mathrm{kHz})\right|/0.015+0.5\right\rfloor 0.015+0.0075",36521_batch/batch,batch-agent,2026-12-07
+61a7df5cd1bc30be0f5bd8a1acf08a98,"\left\lfloor \left|F_{\mathrm{uw}}(\mathrm{offset\ for\ }\Delta f=15\,\mathrm{kHz})\right|/0.015+0.5\right\rfloor 0.015+0.0075",36521_batch/batch,batch-agent,2026-12-07
+49d71c48323fcef0b6d9a562dfc554e8,\left\lfloor \left|F_{uw}\left(\text{offset for }\Delta f = 15\ \text{kHz}\right)\right|/0.015+0.5\right\rfloor \cdot 0.015+0.0075,36521_batch/batch,batch-agent,2026-12-07
+2060ebf7491d7a79d4111bdabfc4dcd0,F_{UL\_low}^{LB}+BW_{Channel}^{LB}/2<f_{UL}^{LB}<F_{UL\_high}^{LB}-BW_{Channel}^{LB}/2,36521_batch/batch,batch-agent,2026-12-07
+b5beafdf3065d61b8e1532c8b7719d4a,N_{oc2},36521_batch/batch,batch-agent,2026-12-07
+0dd113c85e7d1c2679ff992485f0609d,\overparen{E}_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+3fcc9b9bb4a4dd4e26b61e1f6bd9f103,N_{oc1},36521_batch/batch,batch-agent,2026-12-07
+843dd8696ca25850bf788f5e368c1748,N_{oc3},36521_batch/batch,batch-agent,2026-12-07
+5ce2f1afabcf438a5e590ae799fd5135,N_{oc}',36521_batch/batch,batch-agent,2026-12-07
+a056de26cafc13f0cd247a1791ec81fc,P_{B}=1,36521_batch/batch,batch-agent,2026-12-07
+266c1ec42b4339c68f2b99343aa6aed7,\hat{E}_{s\_PCell},36521_batch/batch,batch-agent,2026-12-07
+f19f1f670faef8159eb2fa55629dec19,\hat{E}_{s\_SCell},36521_batch/batch,batch-agent,2026-12-07
+13d3e6adac3b40db3e5fa0da0485fba6,I_{\mathrm{CSI}-\mathrm{RS}},36521_batch/batch,batch-agent,2026-12-07
+c804d298659c7c7fe5c7575dfefcc638,P_{c},36521_batch/batch,batch-agent,2026-12-07
+110750f4b0161d2fa577b93f5a216419,n_{\mathrm{SCID}},36521_batch/batch,batch-agent,2026-12-07
+d0cc073ba3bf986182a9f75842a9b429,\hat{E}_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+556e42aa4f35e391c94af4f23ab8929c,\overparen{E}_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+7e1434a16102c1550a70d4bc04f1cce7,\overparen{E}_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+a732810a2864180510c299ba5e767273,B_{agg}=\sum_{i=0}^{N-1}R_{i}B_{i},36521_batch/batch,batch-agent,2026-12-07
+04e52b633eba0a3244be97482c88a81f,i,36521_batch/batch,batch-agent,2026-12-07
+eea60b08a9987410531afc06afb2d8b3,\rho_{B},36521_batch/batch,batch-agent,2026-12-07
+90e910965249c4618ce896233df8e84c,\sigma,36521_batch/batch,batch-agent,2026-12-07
+5c4d3b5dd16528e8d9410085342b3048,\delta,36521_batch/batch,batch-agent,2026-12-07
+7e46c0d901abc28f547c311b6f508a34,R_{max},36521_batch/batch,batch-agent,2026-12-07
+58b5640932dad45a9fc42a07cb06631b,R_{max},36521_batch/batch,batch-agent,2026-12-07
+352164e8ad899097b44518bb6ae45693,n_{SCID},36521_batch/batch,batch-agent,2026-12-07
+fb86ad690b880f85d90599689c2d1f76,\hat{E}_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+149a4de359dab60648cbcfa66a748819,\rho_{B},36521_batch/batch,batch-agent,2026-12-07
+109ce162560db24beb68185ef920599a,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+f970d8bd3e3107a5b9551d6487041293,\hat{E}_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+1b8afca0daacbc99e31279be4ec30b93,P_{B}=1,36521_batch/batch,batch-agent,2026-12-07
+93645fbbbe76dc0356b00e09c56d2020,N_{oc2}^{\left( j \right)},36521_batch/batch,batch-agent,2026-12-07
+54ade7c32ffc79c38ebd90c8ba506f97,N_{oc3}^{\left( j \right)},36521_batch/batch,batch-agent,2026-12-07
+36693002c4b6382b6f4852cf72aeae76,P_{c},36521_batch/batch,batch-agent,2026-12-07
+edfa6774728217a113e186a8caf75079,t_{\mathrm{wideband}\_\mathrm{interference}},36521_batch/batch,batch-agent,2026-12-07
+aa48e82127c0c078212d1a6454fb8712,N_{oc}',36521_batch/batch,batch-agent,2026-12-07
+19a6d4630cdc7c885b16ff76a298f8aa,\hat{I}_{or}^{(j)},36521_batch/batch,batch-agent,2026-12-07
+fa7a84d317b9e5e4f7ed080a2ae85702,f_{D}=1,36521_batch/batch,batch-agent,2026-12-07
+b79e1ed3ef80f31eb8d8c46679a85a5e,f_{D}=1,36521_batch/batch,batch-agent,2026-12-07
+a7bceafd055da975920f7df69bf804fe,"[0,\left\lfloor M_{RB}^{PSCCH\_RP}/2 \right\rfloor L_{PSCCH}-1]",36521_batch/batch,batch-agent,2026-12-07
+b387cbf83e7ce6a43a9ee0336048db36,\mathbf{H}=\left( \begin{matrix}1\\1\end{matrix} \right),36521_batch/batch,batch-agent,2026-12-07
+a6692f1f191f4bbb17f90c1cbeb24f63,R_{spat}=R_{eNB}=\left[ \begin{matrix}1&\alpha\\\alpha^{*}&1\end{matrix} \right],36521_batch/batch,batch-agent,2026-12-07
+cad36ba7a8f4b92e4d52df42e664aa0f,R_{spat}=P\left( R_{eNB}\otimes\Gamma\otimes R_{UE} \right)P^{T},36521_batch/batch,batch-agent,2026-12-07
+752ce69367dec71ce039cccd7f9ea421,R_{eNB}=\left( \begin{array}{cc}1&\alpha\\\alpha^{\ast}&\mathrm{1}\end{array} \right),36521_batch/batch,batch-agent,2026-12-07
+35f97d455195ee65b3a15f06082b8a31,R_{high}=[R_{spat}+aI_{n}]/(1+a),36521_batch/batch,batch-agent,2026-12-07
+f773178eb382c7ada8b665a6593d096f,D_{\theta_{k}},36521_batch/batch,batch-agent,2026-12-07
+93eaf4e701752dac3362bee85d7a4018,\theta_{k},36521_batch/batch,batch-agent,2026-12-07
+efeeb3d206a87d41f0ed119eb22e6c6a,\theta_{0},36521_batch/batch,batch-agent,2026-12-07
+c2538e437cceff5afc6e6523e29ff430,"\theta_{0}\in\left[ 0,2\pi \right]",36521_batch/batch,batch-agent,2026-12-07
+d39f129051821e39614be34efc9ce00d,\Delta\theta,36521_batch/batch,batch-agent,2026-12-07
+dfd01b6827b156a01afb8f46c0b8e2c5,y,36521_batch/batch,batch-agent,2026-12-07
+c8a22f089a63536e620e3d8187b35ceb,x,36521_batch/batch,batch-agent,2026-12-07
+1fbc2760f36da0d4eea71bfd8b1f96b8,n,36521_batch/batch,batch-agent,2026-12-07
+51576b3df11ccf5a1d8f960f3bb04018,"a_{k,l}^{(p)}",36521_batch/batch,batch-agent,2026-12-07
+640acd4faef061ca32469ed6d59aa9fa,p\mathrm{mod}2=1,36521_batch/batch,batch-agent,2026-12-07
+cf8c3ae7371f6e027c88ade3e5f882b3,"p\in\left\{ 15,16,\ldots ,22 \right\}",36521_batch/batch,batch-agent,2026-12-07
+740bfde985bedf734fd91eb95f1d27b4,p\mathrm{mod}2=0,36521_batch/batch,batch-agent,2026-12-07
+8b1f06eae4d3ae5f072423d9b4c02ade,"p=7,8,\ldots ,\upsilon+6",36521_batch/batch,batch-agent,2026-12-07
+4928c45c6fb17b4be659529ad8089df3,W(i),36521_batch/batch,batch-agent,2026-12-07
+25ea1cfd826f8e2c467979364c40003f,N_{CSI},36521_batch/batch,batch-agent,2026-12-07
+f6758bdd9ebd25231129bb01a9e0d28e,\upsilon,36521_batch/batch,batch-agent,2026-12-07
+0a92d767205c10b33b4c736a296459ac,"i=0,1,\ldots ,M_{\mathrm{symb}}^{\mathrm{ap}}-1",36521_batch/batch,batch-agent,2026-12-07
+5de48079aa3fecf8eb61aeabfcbe3ffa,M_{\mathrm{symb}}^{\mathrm{ap}},36521_batch/batch,batch-agent,2026-12-07
+2588303c80ba26033c842685810c2390,y_{bf}^{\left( q \right)}(i)=\left[ \begin{matrix}y_{bf}^{(0)}(i)&y_{bf}^{(1)}(i)&\ldots&y_{bf}^{(N_{CSI}-1)}(i)\end{matrix} \right]^{T},36521_batch/batch,batch-agent,2026-12-07
+12f9127ed5d13b945c73c253053ec460,"\left( k,l \right)",36521_batch/batch,batch-agent,2026-12-07
+3d2564d7ff20533a9e0487ff0d4008e0,"j=0,1,\ldots ,N_{ANT}-1",36521_batch/batch,batch-agent,2026-12-07
+9357d4fa1eedb203495a60f1483fbb1d,N_{ANT}=N_{CSI},36521_batch/batch,batch-agent,2026-12-07
+606cf3651039fb50735e11da06d13b39,"p\in\left\{ 0,1,\ldots ,P-1 \right\}",36521_batch/batch,batch-agent,2026-12-07
+82abead9733b446b17cdc7fdec9b9804,j=p-15,36521_batch/batch,batch-agent,2026-12-07
+81ed449f86222aa007099366973e7563,"p\in\{\mathrm{10}7,109\}",36521_batch/batch,batch-agent,2026-12-07
+343f576c424c0bba34afc5290471dc19,"p\in\{107,\mathrm{108},\mathrm{109},\mathrm{110}\}",36521_batch/batch,batch-agent,2026-12-07
+37706a1fed5cc27ca4f6a81502e410ce,DIP_{i}=\frac{\hat{I}_{or(i+1)}}{N_{oc}'},36521_batch/batch,batch-agent,2026-12-07
+bc06ba789c59c43fd2240c6bf310ed69,\hat{I}_{or(i+1)},36521_batch/batch,batch-agent,2026-12-07
+86c87aa77b383c3ee09b2f095207ba88,\hat{I}_{or(1)},36521_batch/batch,batch-agent,2026-12-07
+90bf1a1a4294ca473795fb3931911350,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+9eeaee48c654ccf904fafc9edee393ff,\upsilon,36521_batch/batch,batch-agent,2026-12-07
+627cd3fd0680b229398da66f74f64c9c,\upsilon=2,36521_batch/batch,batch-agent,2026-12-07
+1328c2993f8181cab4cddabe667fe1d1,"a_{k,l}^{(p)}",36521_batch/batch,batch-agent,2026-12-07
+7709fccdb56d7e276cee202c503c623e,\Delta\tilde{c},36521_batch/batch,batch-agent,2026-12-07
+4576f06024df466a92ce947fc91a819e,EVM_{PRACH}=\sqrt{\frac{\sum_{f\in F}\left| Z'\left( f \right)-I\left( f \right) \right|^{2}}{N_{ZC}\cdot P_{0}}},36521_batch/batch,batch-agent,2026-12-07
+cbc2be375a8fadad94616b66d0d624ab,Z'\left( f \right),36521_batch/batch,batch-agent,2026-12-07
+9798eb9ab8b3c1fccccfbbd3500347f2,I\left( f \right),36521_batch/batch,batch-agent,2026-12-07
+db808a573545cdbc9ef085bc0663ae84,P_{0},36521_batch/batch,batch-agent,2026-12-07
+52c8141591f887e602542a3857d342db,\overline{EVM}_{PRACH}=\sqrt{\frac{1}{10}\sum_{i=1}^{10}EVM_{PRACH_{i}}^{2}},36521_batch/batch,batch-agent,2026-12-07
+9c201b243ad30da90a164cc73eea1ac4,\theta_{n},36521_batch/batch,batch-agent,2026-12-07
+6892acfa6db609bcab494109da552ad2,"\theta_{n}\in\left( -\theta_{MAX},\theta_{MAX} \right)",36521_batch/batch,batch-agent,2026-12-07
+78b229a23c8ac60b3b6acad3ce8aec8b,\theta_{MAX},36521_batch/batch,batch-agent,2026-12-07
+41fa552cc3e02b8bb54f5ee35f63fae4,n_{f},36521_batch/batch,batch-agent,2026-12-07
+d57e9f09cfad80a4ad10836166f64dd8,"N_{Start,m}",36521_batch/batch,batch-agent,2026-12-07
+1b8c4bb405f7ff6c97a1c262979d85bc,"N_{End,m}-1",36521_batch/batch,batch-agent,2026-12-07
+1660026951e9c48c5a9f2cb8b8158576,"N_{Start,1}-1",36521_batch/batch,batch-agent,2026-12-07
+9d51e31aa34804d64757a02267e2e69a,"N_{End,(m-1)}",36521_batch/batch,batch-agent,2026-12-07
+796933a94ff6c2468cee656b23560f7a,"N_{Start,m}-1",36521_batch/batch,batch-agent,2026-12-07
+9577d23f6bec2e9d1e6aa5d69b1c7783,"N_{End,M}",36521_batch/batch,batch-agent,2026-12-07
+eb0d3cc30c7fe4e701cd878cadf5a75e,N_{RB}-1,36521_batch/batch,batch-agent,2026-12-07
+14db15ba546d87a0c0d934d899766eb1,"N_{End,(m-1)}",36521_batch/batch,batch-agent,2026-12-07
+c00bd810b445a8f0b598d6498e810a11,"N_{End,M}",36521_batch/batch,batch-agent,2026-12-07
+7620c650263b65be6e527c07265dfb76,R_{spat},36521_batch/batch,batch-agent,2026-12-07
+8cab6a4570aa8c1b42da96c373bb1046,R_{eNB},36521_batch/batch,batch-agent,2026-12-07
+2d1e7b64f7622d9765dddca41d303937,R_{UE},36521_batch/batch,batch-agent,2026-12-07
+37ca4267d67e8059d8aeca031c9f251f,R_{spat} = R_{eNB} \otimes R_{UE},36521_batch/batch,batch-agent,2026-12-07
+e8c907ab932f67fb3db5c8aece344708,\alpha,36521_batch/batch,batch-agent,2026-12-07
+3cd7179d24a2b704c89babaa2f18b2e2,R_{UE},36521_batch/batch,batch-agent,2026-12-07
+cf369e4512690df259f4e54430e2f848,\Gamma,36521_batch/batch,batch-agent,2026-12-07
+9dd2aa647b42ca8afdf9f17dbe37faba,P,36521_batch/batch,batch-agent,2026-12-07
+25083ca1399e0fbed1e459c821c11ef8,"k \in [-\infty,\infty]",36521_batch/batch,batch-agent,2026-12-07
+7f8986e78c341201dc076714c12657c5,j = sqrt(-1),36521_batch/batch,batch-agent,2026-12-07
+e518f189bce34a829a210deedcd8b362,D_{\min},36521_batch/batch,batch-agent,2026-12-07
+30f816bfd712154e1d5bf41f984476ac,D_s,36521_batch/batch,batch-agent,2026-12-07
+293e16f1d5eeb1dea8214c5d8a048a38,y = a + j*0,36521_batch/batch,batch-agent,2026-12-07
+8b13913fb96550e59b7378544f692b7a,"a \in [0,\infty]",36521_batch/batch,batch-agent,2026-12-07
+b4a12ad166ea71abcbccd2a804fcc092,P_k,36521_batch/batch,batch-agent,2026-12-07
+9f31022ee949866cb67d310150ee8e7b,T_k,36521_batch/batch,batch-agent,2026-12-07
+b264745302ec449e0c4478194d068215,f_d,36521_batch/batch,batch-agent,2026-12-07
+3cec4273b5ad9a0479df227bf20ba089,W(i),36521_batch/batch,batch-agent,2026-12-07
+623c32f04613a04beee50f9319882d5c,2\times2,36521_batch/batch,batch-agent,2026-12-07
+f869cc77e3250fc462f5128e8cb9392a,\upsilon = 2,36521_batch/batch,batch-agent,2026-12-07
+db04ef4a8707cb48cf933e96a0d62e09,y(i) = \left[y^{(7)}(i)\quad y^{(8)}(i)\right]^T,36521_batch/batch,batch-agent,2026-12-07
+75fd572c849da7b68f7486ea71aeee94,y_{bf}(i) = \left[y_{bf}(i)\quad \tilde{y}_{bf}(i)\right]^T,36521_batch/batch,batch-agent,2026-12-07
+93e7b98c8ce83ab6469303e5bb9f1d18,\overline{\mathrm{EVM}_1},36521_batch/batch,batch-agent,2026-12-07
+c113e7d56b4c216fac65ca8011ef910a,"EVM_{\mathrm{final}} = \max(\overline{EVM_1}, \overline{EVM_h})",36521_batch/batch,batch-agent,2026-12-07
+f9caa81a81401c92d2bb2c0883c0e504,"\mathrm{fail}(ne, d_r) := \frac{ne}{ne + \mathrm{qnbinom}(d_r, ne, ER_r)}
+
+\mathrm{pass}(ne, cl_p, M) := \frac{ne}{ne + \mathrm{qnbinom}(cl_p, ne, ER-M)}",36521_batch/batch,batch-agent,2026-12-07
+c381ab688687fd7806b2906c5f2dc846,R_{i},36521_batch/batch,batch-agent,2026-12-07
+d6b7bdc9908d412439ce740164a7bd90,\cap,36521_batch/batch,batch-agent,2026-12-07
+52b5bee36f2a7a82d8f630c3c8fb503c,\cup,36521_batch/batch,batch-agent,2026-12-07
+46a1128f95a19dbd677e15cb414a4cc4,n_{PRB},36521_batch/batch,batch-agent,2026-12-07
+8e789fd0049bc5c7bf5e266b96b1e92d,Ê_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+737fa37a4000b5229169d9af3e7069dd,\hat{I}_{or}/I_{oc},36521_batch/batch,batch-agent,2026-12-07
+4d168fc822fdd00266b16717779ffd2a,I_{oc},36521_batch/batch,batch-agent,2026-12-07
+83d4c0accfd527a4297e0b441a65d6da,\frac{\mathrm{Pilot\ E}_{\mathrm{c}}}{\mathrm{I}_{\mathrm{or}}},36521_batch/batch,batch-agent,2026-12-07
+a09dcb8855add9f9f0b3bd112399e725,\frac{\mathrm{Sync\ E}_{\mathrm{c}}}{\mathrm{I}_{\mathrm{or}}},36521_batch/batch,batch-agent,2026-12-07
+de4848c50a79add68dee71c130af1e92,\frac{\mathrm{Paging\ E}_{\mathrm{c}}}{\mathrm{I}_{\mathrm{or}}},36521_batch/batch,batch-agent,2026-12-07
+dfe8f9d6d65cc7c023da7d5a022eb88d,\hat{E}_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+fec9c5c7f2cec6e8b3e9995fae52225b,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+fce0b9e551a2f2a9b6d54d4aa0d9de83,\hat{E}_{s}/I_{ot},36521_batch/batch,batch-agent,2026-12-07
+72a2d24408bd5d04e5859664729be4b8,\hat{I}_{or}/I_{oc},36521_batch/batch,batch-agent,2026-12-07
+e17f4b042f2ec2624925ad50c0d65fb9,I_{oc},36521_batch/batch,batch-agent,2026-12-07
+ad77b29b1499f4736cec7c0dc6a498cf,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+4e98ca0782b75d6a2ac5f53845b19764,\hat{I}_{or}/I_{oc},36521_batch/batch,batch-agent,2026-12-07
+8ac162ec9c20a372feb2ddf4abb0524d,I_{oc},36521_batch/batch,batch-agent,2026-12-07
+554faf3b37ce27d64449a9c8cfa0915c,\left\lceil \frac{\mathrm{srch}\_\mathrm{win}\_\mathrm{k}}{60} \right\rceil,36521_batch/batch,batch-agent,2026-12-07
+bdf6280ad9395810b6602f5b4968547b,\left\lceil \frac{\mathrm{srch}\_\mathrm{win}\_\mathrm{o}}{60} \right\rceil,36521_batch/batch,batch-agent,2026-12-07
+14bd7c3da90edd891a1dfc7394517a8a,\left\lceil \frac{\mathrm{srch}\_\mathrm{win}\_\mathrm{o}}{60} \right\rceil,36521_batch/batch,batch-agent,2026-12-07
+3486b94a5c5452df07368cdd8852961c,"P_{\mathrm{CMAX},\mathrm{c}}",36521_batch/batch,batch-agent,2026-12-07
+faff593cf49deb379c7321044fdb495f,(N_{\mathrm{TA}}+N_{\mathrm{TA\ offset}})\times T_{\mathrm{s}},36521_batch/batch,batch-agent,2026-12-07
+bf42f8db16c3cef9ddf323defe9ea9ad,(N_{\mathrm{TA}\_\mathrm{Ref}}+N_{\mathrm{TA\ offset}})\times T_{\mathrm{s}},36521_batch/batch,batch-agent,2026-12-07
+b62d9027d05b424891e4808cd7bcf859,(N_{\mathrm{TA}\_\mathrm{Ref}}+N_{\mathrm{TA\ offset}})\times T_{\mathrm{s}},36521_batch/batch,batch-agent,2026-12-07
+d2bf18eeb523469f5437ff868f6ba806,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+b4992c6dfbc9946cd911efaecd0f057e,"N_{\mathrm{TA},\mathrm{SL}}",36521_batch/batch,batch-agent,2026-12-07
+458fe26c11df327b21f6489648f53c58,"N_{\mathrm{TA},\mathrm{SL}}=N_{\mathrm{TA}}",36521_batch/batch,batch-agent,2026-12-07
+d071d70efb08baaf9a80bebfb98bc821,"N_{\mathrm{TA},\mathrm{SL}}=0",36521_batch/batch,batch-agent,2026-12-07
+01a2b86c95de257e24bbc84a05052a5a,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI},\mathrm{intra}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{CGI},\mathrm{intra}}ms",36521_batch/batch,batch-agent,2026-12-07
+96d6ca2019eb4dfc6842a0745a22c9f2,(\hat{E}_{s}/N_{oc})_{meas},36521_batch/batch,batch-agent,2026-12-07
+bcf9ac7ba61b74f14e5148e18b05ff0c,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI}\_\mathrm{LC}-\mathrm{UE},\mathrm{intra}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{CGI}\_\mathrm{LC}-\mathrm{UE},\mathrm{intra}}ms",36521_batch/batch,batch-agent,2026-12-07
+042aff866d29a8cf60b3c0f4c2a3d090,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI}\_\mathrm{Cat\ M1},\mathrm{intra}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{CGI}\_\mathrm{Cat\ M1},\mathrm{intra}}ms",36521_batch/batch,batch-agent,2026-12-07
+4868865445561b95a3e53bbc63828dfe,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI}\_\mathrm{Cat\ M1},\mathrm{intra}}ms",36521_batch/batch,batch-agent,2026-12-07
+8af64cd4aba3cedfa5b40d6395538c4b,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI}\_\mathrm{Cat\ M1},\mathrm{intra}}",36521_batch/batch,batch-agent,2026-12-07
+e4102790268a01bd05b50267d96fd1be,"T_{\mathrm{identify\_CGI\_LC\text{-}UE},\mathrm{intra}} = T_{\mathrm{basic\_identify\_CGI\_LC\text{-}UE},\mathrm{intra}}\,ms",36521_batch/batch,batch-agent,2026-12-07
+59bddc4f76f09315d4835c1031c382f4,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI}\_\mathrm{LC}-\mathrm{UE},\mathrm{intra}}",36521_batch/batch,batch-agent,2026-12-07
+65d27a7cfb029c3cffdf67fd0e37e823,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI}\_\mathrm{LC}-\mathrm{UE},\mathrm{intra}}",36521_batch/batch,batch-agent,2026-12-07
+18e17a83688e70626f22db66cdcb637f,\mathrm{T}_{\mathrm{Identify}\_\mathrm{Inter}}=\mathrm{T}_{\mathrm{Basic}\_\mathrm{Identify}\_\mathrm{Inter}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{Inter1}}}\cdot N_{freq}ms,36521_batch/batch,batch-agent,2026-12-07
+6261263349aa4c420aa39ef7d618eed5,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}ms",36521_batch/batch,batch-agent,2026-12-07
+5e9ae4d5a357ee67955ce132df151e62,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}ms",36521_batch/batch,batch-agent,2026-12-07
+f26c7dc11812fcd2186bcdf65d9282b7,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}ms",36521_batch/batch,batch-agent,2026-12-07
+481eab98ecae21d63452f11324a0cdf7,\mathrm{T}_{\mathrm{Identify}\_\mathrm{Inter}}=\mathrm{T}_{\mathrm{Basic}\_\mathrm{Identify}\_\mathrm{Inter}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{Inter1}}}\cdot N_{freq}ms,36521_batch/batch,batch-agent,2026-12-07
+aa39c1c1778766e7bd9b46f93f1903b1,"\mathrm{T}_{\mathrm{Identify}\_\mathrm{Inter}}=\mathrm{T}_{\mathrm{Basic}\_\mathrm{Identify}\_\mathrm{Inter}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{Inter1}}}\cdot N_{freq,n}\cdot K_{n}ms",36521_batch/batch,batch-agent,2026-12-07
+a5a2a61133c30b8910db4d87b83819db,"\mathrm{T}_{\mathrm{Identify}\_\mathrm{Inter}}=\mathrm{T}_{\mathrm{Basic}\_\mathrm{Identify}\_\mathrm{Inter}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{Inter1}}}\cdot N_{freq,r}\cdot K_{r}ms",36521_batch/batch,batch-agent,2026-12-07
+df5bd481f6e7e2841343f20f1e62c519,19760\cdot T_{\mathrm{s}},36521_batch/batch,batch-agent,2026-12-07
+9a7832cf8e9b28c70a7c136955eedf66,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}ms",36521_batch/batch,batch-agent,2026-12-07
+13cf9fdbd37270c48be7386f7292301a,"\mathrm{T}_{\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{CGI},\mathrm{inter}}ms",36521_batch/batch,batch-agent,2026-12-07
+021d019a51c412d43ab2da31bd481d40,\mathrm{T}_{\mathrm{Identify}\_\mathrm{Inter}}=\mathrm{T}_{\mathrm{Basic}\_\mathrm{Identify}\_\mathrm{Inter}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{Inter1}}}\cdot N_{freq}+\mathrm{240}\cdot N_{freq}ms,36521_batch/batch,batch-agent,2026-12-07
+651bcffa9be8f62b74f018683e776647,"\mathrm{T}_{\mathrm{identify},\mathrm{UTRA}\_\mathrm{FDD}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{UTRA}\_\mathrm{FDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{inter1}}}\cdot N_{Freq}ms",36521_batch/batch,batch-agent,2026-12-07
+18d96f0fe55ef93c19071a11f0e36d11,"\mathrm{T}_{\mathrm{measurement}\_\mathrm{UTRA}\_\mathrm{FDD}}=Max\left\{ \mathrm{T}_{\mathrm{Measurement}\_\mathrm{Period\ UTRA}\_\mathrm{FDD}},\mathrm{T}_{\mathrm{basic}\_\mathrm{measurement}\_\mathrm{UTRA}\_\mathrm{FDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{inter1}}}\cdot N_{Freq} \right\}ms",36521_batch/batch,batch-agent,2026-12-07
+e9b8f94278a137436dc6eab4f621cbcb,"\mathrm{T}_{\mathrm{identify},\mathrm{UTRA}\_\mathrm{FDD}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{UTRA}\_\mathrm{FDD}}\cdot\frac{\mathrm{480}}{\mathrm{Tinter1}}\cdot N_{Freq}ms",36521_batch/batch,batch-agent,2026-12-07
+f7c7c1668366e4f71207038c4cede91e,"\mathrm{T}_{\mathrm{identify},\mathrm{enhanced}\_\mathrm{UTRA}\_\mathrm{FDD}}=(\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{enhanced}\_\mathrm{UTRA}\_\mathrm{FDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{inter1}}}+480)N_{Freq}ms",36521_batch/batch,batch-agent,2026-12-07
+798c645d9e69abf41e4679240da49395,"\mathrm{T}_{\mathrm{identify},\mathrm{UTRA}\_\mathrm{TDD}}=Max\left\{ 5000,\mathrm{T}_{\mathrm{basic\ identify\ UTRA}\_\mathrm{TDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}\mathrm{inter1}}\cdot N_{Freq} \right\}ms",36521_batch/batch,batch-agent,2026-12-07
+6ed77580abf5f2ec04bb0ac7c35c17c4,"\mathrm{T}_{\mathrm{measurement\ UTRA}\_\mathrm{TDD}}=Max\left\{ \mathrm{T}_{\mathrm{Measurement}\_\mathrm{Period\ UTRA}\_\mathrm{TDD}},\mathrm{T}_{\mathrm{basic\ measurement\ UTRA}\_\mathrm{TDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{inter1}}}\cdot N_{Freq} \right\}ms",36521_batch/batch,batch-agent,2026-12-07
+e489455d00b6e8d0b3fc0317516e4edb,"\mathrm{T}_{\mathrm{identify},\mathrm{UTRA}\_\mathrm{TDD}}=Max\left\{ 5000,\mathrm{T}_{\mathrm{basic\ identify\ UTRA}\_\mathrm{TDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}\mathrm{inter1}}\cdot N_{Freq} \right\}ms",36521_batch/batch,batch-agent,2026-12-07
+8fe84719b81600696c65e3b2d7457707,"\mathrm{T}_{\mathrm{identify},\mathrm{UTRA}\_\mathrm{TDD}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{UTRA}\_\mathrm{TDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{inter1}}}\cdot N_{Freq}ms",36521_batch/batch,batch-agent,2026-12-07
+9049a377c3a4a47a29976aff7ead3c8c,"\mathrm{T}_{\mathrm{identify},\mathrm{enhanced}\_\mathrm{UTRA}\_\mathrm{TDD}}=(\mathrm{T}_{\mathrm{basic}\_\mathrm{identify}\_\mathrm{enhanced}\_\mathrm{UTRA}\_\mathrm{TDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}_{\mathrm{inter1}}}+480)\cdot N_{Freq}ms",36521_batch/batch,batch-agent,2026-12-07
+8ad8c3bdb80612f8bf94eea3e4c6c001,"\mathrm{T}_{\mathrm{identify},\mathrm{UTRA}\_\mathrm{TDD}}=Max\left\{ 5000,\mathrm{T}_{\mathrm{basic\ identify\ UTRA}\_\mathrm{TDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}\mathrm{inter1}}\cdot N_{Freq} \right\}ms",36521_batch/batch,batch-agent,2026-12-07
+7bae239198d72f41802540682638a034,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+1c041e258023bb56848e92d7cbf98724,T_{activate\_total}=T_{activate\_basic}+5\times\sum_{i=1}^{N-1}K_{i},36521_batch/batch,batch-agent,2026-12-07
+c81bf8a852e95a116fd2c2a9ba4c7ac1,\mathrm{T}_{\mathrm{measurement}\_\mathrm{CDMA2000}\_\mathrm{1x}}=\mathrm{T}_{\mathrm{basic}\_\mathrm{measurement}\_\mathrm{CDMA2000}\_\mathrm{1x}}\cdot N_{Freq}\cdot S_{gap},36521_batch/batch,batch-agent,2026-12-07
+20ace5d07844f4bebc2e042c019b46d4,T_{measurement\_CDMA2000\_1x},36521_batch/batch,batch-agent,2026-12-07
+14f2b322f406c271b43504bf18ab7ebe,\geq,36521_batch/batch,batch-agent,2026-12-07
+057356e694043e64b88994dab269c6f7,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+bbc00d306db56c8f40e051d468502ea5,\hat{E}_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+75926f99f40ed806f010bff8a219cb89,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+26e2b9511b06655cf714ccafad43f346,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+6751ca45da65d9aaa56daf7866b70ee7,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+66424bbfbd360c81219307c00578dc57,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+9f46cb445956e80e7dd52741e6c1449d,\left| \left. RSRP1 \right|_{dBm}-\left. RSRP2 \right|_{dBm} \right|\leq27dB,36521_batch/batch,batch-agent,2026-12-07
+c94968493f0d86c6ad346fd4ff8321e5,\left( RSRQ \right)_{meas},36521_batch/batch,batch-agent,2026-12-07
+9ced130909f12da84b08aac2365da2d6,I_{ot},36521_batch/batch,batch-agent,2026-12-07
+af7234ae0ab498bd352018f692b48638,\left. \frac{I_{o}}{\left( \hat{I}_{or} \right)} \right|_{indB}-\left. \left( \frac{CPICH\_E_{c}}{I_{or}} \right) \right|_{indB}\leq20dB,36521_batch/batch,batch-agent,2026-12-07
+e344b25624bc8be7dcbd8c52a5c1e30e,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+34c4b2867a54e3548ce917506ef9408e,\hat{E}_{s}/N_{oc},36521_batch/batch,batch-agent,2026-12-07
+49c77bc0855df8b0268e565be12e48e6,N_{oc},36521_batch/batch,batch-agent,2026-12-07
+460c3434025d9c5b362d6dfa5e7a98db,\gamma_{PRB},36521_batch/batch,batch-agent,2026-12-07
+5972326e7538a0d92ab8ff63a77130dd,f_{UL}^{LB}=\left\lfloor f_{DL}^{HB}/0.4 \right\rfloor0.1,36521_batch/batch,batch-agent,2026-12-07
+43067e6892f83c40ba3a4596f4aa9d3d,"\left\lfloor F_{\mathrm{Interferer,case2}}(\mathrm{Offset})/0.015+0.5\right\rfloor 0.015+0.0075",36521_batch/batch,batch-agent,2026-12-07
+f212eaf7041cdeac88ac81d4ca5a06e2,P_{B}=1,36521_batch/batch,batch-agent,2026-12-07
+ab4335ba96daf33de44a09671af2cd2a,t_{\mathrm{wideband}\_\mathrm{interference}},36521_batch/batch,batch-agent,2026-12-07
+79071bebe3b5f9297bddca8957078a83,I_{oc},36521_batch/batch,batch-agent,2026-12-07
+9a524a7d8b016a57e90e2f11628922f2,(\hat{E}_{s}/N_{oc})_{meas},36521_batch/batch,batch-agent,2026-12-07
+0933f5c6d049b0bc5f07f10a80859b1e,n_{PRB},36521_batch/batch,batch-agent,2026-12-07
+40e54f815621a10135f1d754e6211725,\hat{I}_{or}/I_{oc},36521_batch/batch,batch-agent,2026-12-07
+2e8ee3cf6e83f10fcca9679fa437db73,I_{oc},36521_batch/batch,batch-agent,2026-12-07
+5bb73235a132141be425ede30d944969,"\mathrm{T}_{\mathrm{identify},\mathrm{UTRA}\_\mathrm{TDD}}=Max\left\{ 5000,\mathrm{T}_{\mathrm{basic\ identify\ UTRA}\_\mathrm{TDD}}\cdot\frac{\mathrm{480}}{\mathrm{T}\mathrm{inter1}}\cdot N_{Freq} \right\}ms",36521_batch/batch,batch-agent,2026-12-07
+d672727c610624c177746f45e8fcd8b9,\overline{EVM}_{PRACH}=\sqrt{\frac{1}{2}\sum_{i=1}^{2}EVM_{PRACH_{i}}^{2}},36521_batch/batch,batch-agent,2026-12-07
+f4fdfe06e9fb61768b02c04e6e42465e,"\overline{EVM}_{PRACH,low}",36521_batch/batch,batch-agent,2026-12-07
+ce38c6fbe0a2f1df3a44f04edf2ac59b,"\overline{EVM}_{PRACH,high}",36521_batch/batch,batch-agent,2026-12-07
+a3136eccaedccc56202112c0db9e63a7,"EVM_{PRACH,final}=\max(\overline{EVM}_{PRACH,low},\overline{EVM}_{PRACH,high})",36521_batch/batch,batch-agent,2026-12-07
+cf09f5f6f6793268e524ca5b641bfad2,"T_{identify,enhanced\_UTRA\_FDD}=(T_{basic\_identify\_enhanced\_UTRA\_FDD}\cdot\frac{480}{T_{inter1}}+480)\cdot CSSF_{UTRA,NSA}ms",R17/batch,batch-agent,2026-12-07
+86b415cfffc573968d9bcf06c2ef1dea,"T_{measurement\_UTRA\_FDD}=Max\left\{ T_{Measurement\_PeriodUTRA\_FDD},T_{basic\_measurement\_UTRA\_FDD}\cdot\frac{480}{T_{inter1}}\cdot CSSF_{UTRA,NSA} \right\}ms",R17/batch,batch-agent,2026-12-07
+3d827c317313c903d8b4789627b1bbe0,"T_{identify,UTRA\_TDD}=Max\left\{ 5000,T_{basicidentifyUTRA\_TDD}\cdot\frac{480}{Tinter1}\cdot CSSF_{UTRA,NSA} \right\}ms",R17/batch,batch-agent,2026-12-07
+513d1145044116f58daa3bce7a0a69c2,"T_{identify,enhanced\_UTRA\_TDD}=(T_{basic\_identify\_enhanced\_UTRA\_TDD}\cdot\frac{480}{T_{inter1}}+480)\cdot CSSF_{UTRA,NSA}ms",R17/batch,batch-agent,2026-12-07
+b3d90b4fbb6ba8908c8aaa4815fb9944,"T_{measurementUTRA\_TDD}=Max\left\{ T_{Measurement\_PeriodUTRA\_TDD},T_{basicmeasurementUTRA\_TDD}\cdot\frac{480}{T_{inter1}}\cdot CSSF_{UTRA,NSA} \right\}ms",R17/batch,batch-agent,2026-12-07
+991c9ac01d24045098970689de26909d,"T_{measurement\_UTRA\_FDD}=Max\left\{ T_{Measurement\_PeriodUTRA\_FDD}\cdot CSSF_{interRAT},T_{basic\_measurement\_UTRA\_FDD}\cdot\frac{480}{T_{inter1}}\cdot CSSF_{interRAT} \right\}ms",R17/batch,batch-agent,2026-12-07
+940cca441431de1753fcdb770fc5cd91,"T_{Identify\_Inter}=T_{Basic\_Identify\_Inter}\cdot\frac{480}{T_{inter1}}\cdot CSSF_{E-UTRA,NSA}ms",R17/batch,batch-agent,2026-12-07
+0d4bf8494c59971db4f8aadc5df22ed0,"T_{identify,UTRA\_FDD}=T_{basic\_identify\_UTRA\_FDD}\cdot\frac{480}{T_{inter1}}\cdot CSSF_{UTRA,NSA}ms",R17/batch,batch-agent,2026-12-07
+bc887b0de54080335655d5b249959d49,"T_{identify,UTRA\_FDD}=T_{basic\_identify\_UTRA\_FDD}\cdot\frac{480}{T_{inter1}}\cdot CSSF_{UTRA,NSA}ms",R17/batch,batch-agent,2026-12-07
+50a06a4146828c2d3f5afd943a59845d,"T_{identify,UTRA\_TDD}=T_{basic\_identify\_UTRA\_TDD}\cdot\frac{480}{T_{inter1}}\cdot CSSF_{UTRA,NSA}ms",R17/batch,batch-agent,2026-12-07
+bae36f2a670fc2d7fbcc4948cbb63cbe,"\mathrm{T}_{\mathrm{RSTD\ IntraFreqFDD},\mathrm{E}-\mathrm{UTRAN}}",R17/batch,batch-agent,2026-12-07
+a163bbf4c889e78bc81cf7d76fddbff4,(N_{\mathrm{TA}}+N_{\mathrm{TA\ offset}})\times T_{\mathrm{c}},R17/batch,batch-agent,2026-12-07
+5531d14ab4b842fbd1a2e3427508dab4,"(N_{TA,SL}+N_{TAoffset})\times T_{c}",R17/batch,batch-agent,2026-12-07
+b97815cd95bcc6b4cac4cc4f6d394eed,N_{TAoffset},R17/batch,batch-agent,2026-12-07
+7334aa09372257f8227537d16808166e,"N_{TA,SL}",R17/batch,batch-agent,2026-12-07
+4dcbf7fb1c80560f83ed24b4603f8834,L_{\max},R17/batch,batch-agent,2026-12-07
+93f6285b34473cf530d0ca8647ddd6d8,\overline{q}_{0},R17/batch,batch-agent,2026-12-07
+95be25f502f57be55d7cd2c29bf73172,\overline{q}_{1},R17/batch,batch-agent,2026-12-07
+63894f594c28f813176a7ff669d273d6,"E_{cat,SA,NR}+E_{cat,SA,E-UTRA}",R17/batch,batch-agent,2026-12-07
+5875069c7c89da58038d8fee5009129e,"E_{cat,SA,NR}=10+9\times n",R17/batch,batch-agent,2026-12-07
+98afc15c9de2be2a808fed689eab6abd,"E_{cat,SA,E-UTRA}",R17/batch,batch-agent,2026-12-07
+cd15bcbcd8fc6d8657a8ae5f093626cd,"E_{cat,SA,NR,redCap}+E_{cat,SA,E-UTRA,redCap}",R17/batch,batch-agent,2026-12-07
+c7aaa35b0d1c6f30bbc5b4607594a429,"E_{cat,SA,NR,redCap}=19",R17/batch,batch-agent,2026-12-07
+587b6da52ee2251376037a123aab1bd3,"E_{cat,SA,E-UTRA,redCap}",R17/batch,batch-agent,2026-12-07
+6a040a31332dd8f67157a71bf1a6559d,"T_{identify,UTRA\_FDD}=T_{basic\_identify\_UTRA\_FDD}\cdot\frac{480}{T_{inter1}}\cdot CSSF_{interRAT}ms",R17/batch,batch-agent,2026-12-07
+6a2c0b0a5d57809759837ba96f1cc663,Ê_{s}/I_{ot},R17/batch,batch-agent,2026-12-07
+a774ff21fd4fd758e2ef4af805e6c553,"P_{\mathrm{CMAX},\mathrm{f},\mathrm{c}}",R17/batch,batch-agent,2026-12-07
+65d427200caf36b2ce3145447185b86c,Ê_{s}/I_{ot},R17/batch,batch-agent,2026-12-07
+b18178de0929259dd75b5141ce0ef58d,Ê_{s}/I_{ot},R17/batch,batch-agent,2026-12-07
+6622adc193676eb9fce98366d68266d0,Ê_{s}/I_{ot},R17/batch,batch-agent,2026-12-07
+4dbcfb4093358292577e640aeb63ba09,Ê_{s}/N_{oc},R17/batch,batch-agent,2026-12-07
+ecad18bf05b2e5c6c71818e00538a766,"k_{\mathrm{1}}+3\cdot N_{\mathrm{slot}}^{\mathrm{subframe},\mu}+1",R17/batch,batch-agent,2026-12-07
+0758dd9072eaee4e617ed28a04f0897b,N_{oc},R17/batch,batch-agent,2026-12-07
+906aa41d661e02ed1d4bc865df0e1c5e,Ê_{s}/N_{oc},R17/batch,batch-agent,2026-12-07
+918372d1254b01b93013505bd06601ac,N_{oc},R17/batch,batch-agent,2026-12-07
+23b8eb9b75bb7bb8c859f8436799ee74,Ê_{s}/I_{ot},R17/batch,batch-agent,2026-12-07
+a9e594f53dfbfcc2ccf1d46b60e956e4,Ê_{s}/N_{oc},R17/batch,batch-agent,2026-12-07
+53974ced0b6cb1a20fe330a2486017d9,\left\lfloor n\cdot\frac{2}{2} \right\rfloor+k,R17/batch,batch-agent,2026-12-07
+b7f1b1af80b714d11ee5c2fbc6139379,30720\cdot T_{\mathrm{s}}=1\mathrm{ms},digit-split merge (was \mathrm{3}0720\cdot T_{\mathrm{s}}=1\mathrm{ms}),claude,2026-12-08
+bdc41e7b84f5f503ea8fba21ff057193,T_{\mathrm{slot}}=30720\cdot\mathrm{T}_{\mathrm{s}}=1\mathrm{ms},digit-split merge (was T_{\mathrm{slot}}=\mathrm{3}0720\cdot\mathrm{T}_{\mathrm{s}}=1\mathrm{ms}),claude,2026-12-08

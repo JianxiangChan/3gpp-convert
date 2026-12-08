@@ -172,8 +172,8 @@ def main():
         verdict = rev.get('verdict', 'uncertain')
         summary[verdict] = summary.get(verdict, 0) + 1
         latex = (rev.get('latex') or '').strip()
-        if qid in corrections:
-            latex = corrections[qid]
+        if qid.lower() in corrections:
+            latex = corrections[qid.lower()]
         if q['kind'] in ('mtef', 'image'):
             if verdict == 'match' and not latex:
                 latex = (q.get('latex') or '').strip()
@@ -199,7 +199,7 @@ def main():
         if rev is None:
             continue
         verdict = rev.get('verdict', 'uncertain')
-        latex = (corrections.get(qid) or rev.get('latex') or q.get('latex') or '').strip()
+        latex = (corrections.get(qid.lower()) or rev.get('latex') or q.get('latex') or '').strip()
         if verdict in ('match', 'mismatch') and latex:
             hash_latex[q['mtef_hash']] = latex
     if hash_latex:

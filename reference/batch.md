@@ -50,6 +50,9 @@ $TOOLS = "D:\ShaneChen\YB3\系统框架\.claude\skills\3gpp-convert\scripts"
 python -I "$TOOLS\batch_prepare.py" "$ROOT" --workers 4
 
 # 2) 复核：一个会话里按 corpus\assignments\*.json 起子 agent（见第 5 节）
+#    先跑 OMML 去重（见 5.0），复核后跑 dup_verdicts.py 补齐重复项
+python -I "$TOOLS\dedupe_omml.py" "$ROOT"
+python -I "$TOOLS\dup_verdicts.py" "$ROOT"
 
 # 3) 收尾：合并 verdict -> equations.csv，重转全部文档，写验收
 python -I "$TOOLS\batch_finalize.py" "$ROOT"
@@ -115,6 +118,23 @@ FIG-8f2c0633baeb,figure,8f2c0633...,,,...,36306-ec0.docx,36306-ec0,,
 
 ## 5. 复核（agent）
 
+### 5.0 OMML 去重（必做）
+
+OMML 公式在 3GPP 文档里高度重复（R17 38.133 实测 1071 条 → 343 个不同 LaTeX）。
+复核前先跑：
+
+```powershell
+python -I %TOOLS%\dedupe_omml.py "$ROOT"
+```
+
+- 同一文档内 LaTeX 完全相同的条目只保留一条代表项，其余从 assignments 移除，
+  映射写入 `corpus\omml_dupes.json`（`重复 id → 代表 id`）。
+- 复核完成后、`batch_finalize.py` 之前跑 `python -I %TOOLS%\dup_verdicts.py "$ROOT"`，
+  重复项继承代表项 verdict，evidence 记为 `duplicate of <代表 id> ...`，
+  写入 `corpus\reviews\review_ZZ_dupes.json`；代表项漏审则重复项记为 `uncertain`。
+- 这是"同一渲染器、同一公式只判一次"的规则，验收报告须注明；
+  不同文档之间不做此去重（避免一个文档的排版差异被另一个文档的结论掩盖）。
+
 `corpus/assignments/assign_XXX.json`：
 
 ```json
@@ -170,6 +190,9 @@ FIG-8f2c0633baeb,figure,8f2c0633...,,,...,36306-ec0.docx,36306-ec0,,
 ## 7. 已知边界
 
 - **图片公式**（`image`）没有 MTEF，必须看图转写；`mtef` 的结构自检帮不上。
+- **空 LaTeX 的 OMML**（公式里只有一个空格之类）：`compose_omml.py` 直接跳过、不入对账队列，也不计为缺陷；若要统计，以 manifest 行数与 `locate.json` 条数之差为准。
+- **某文档的 OMML 对账晚于 `batch_prepare` 产出**（例如 compose 因缺渲染中断后修复重跑）：用
+  `python -I %TOOLS%\splice_omml_items.py "$ROOT" <stem>` 把该文档的 manifest 补进 assignments，再跑 `dedupe_omml.py`。
 - **文本框 / 内嵌 Word 文档** 仍属于 `unsupported`；批量模式不会自动修复，验收报告要列出。
 - **cover** 只转换、不复核。
 - `--review-mapped` 打开后会把已映射公式也拉进队列，成本显著上升；默认关闭。

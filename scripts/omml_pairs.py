@@ -121,24 +121,45 @@ walk(root.find(WN + 'body'))
 
 pdf = fitz.open(PDF)
 page_lines, page_flat = [], []
-for pg in pdf:
+tok_pages = {}          # token -> set(page index); keeps per-item search cheap
+for pi, pg in enumerate(pdf):
     lines = {}
     for w in pg.get_text('words'):
         t = re.sub(r'^[^0-9A-Za-z]+|[^0-9A-Za-z]+$', '', w[4]).lower()
         if t:
             lines.setdefault((w[5], w[6]), []).append((t, w[0], w[1], w[2], w[3]))
+            tok_pages.setdefault(t, set()).add(pi)
     page_lines.append(list(lines.values()))
     page_flat.append(re.sub(r'\s+', '', pg.get_text('text').lower()))
 
+_hpage_cache = {}
+
 def heading_pages(h):
+    if h in _hpage_cache:
+        return _hpage_cache[h]
     ht = toks(h)
     if not ht:
+        _hpage_cache[h] = []
         return []
     hflat = re.sub(r'\s+', '', h.lower())
     pages = [pi for pi, flat in enumerate(page_flat) if hflat and hflat in flat]
-    if pages:
-        return pages
-    return [pi for pi, txt in enumerate(page_flat) if ht[0] in txt]
+    if not pages:
+        pages = [pi for pi, txt in enumerate(page_flat) if ht[0] in txt]
+    _hpage_cache[h] = pages
+    return pages
+
+def run_pages(run):
+    """Pages containing every token of the run.  A contiguous run can only
+    match on such a page, so this is an exact (not heuristic) filter."""
+    inter = None
+    for t in run:
+        pages = tok_pages.get(t)
+        if not pages:
+            return set()
+        inter = set(pages) if inter is None else inter & pages
+        if not inter:
+            return set()
+    return inter
 
 def _prefix_runs(tokens, maxlen=10):
     """Runs anchored at the start of the context, longest first.  Mid-sentence
@@ -170,7 +191,12 @@ def page_matches(tokens, single=True):
 
     Captions are located by their *prefix* run; mid-sentence fragments are
     only a fallback, otherwise a long common phrase elsewhere can beat the
-    real caption."""
+    real caption.
+
+    Runs are tried longest-first and only on pages that contain every token of
+    the run (run_pages), which is an exact pre-filter: a contiguous run cannot
+    match anywhere else.  First hit per page wins, so every page keeps the
+    same (longest) match the exhaustive scan would have found."""
     if not tokens:
         return {}
     n = len(tokens)
@@ -179,42 +205,33 @@ def page_matches(tokens, single=True):
                 for st in range(1, n - k + 1)]
     ls = tokens[0] in ('table', 'figure')
     best = {}
-    for pi in range(len(page_lines)):
-        plen, pwords = 0, None
-        for run in pre_runs:
+
+    def scan(runs, prefix):
+        for run in runs:
             if len(run) < 3 and not _has_digit(run):
                 continue
-            found = _find_run(run, pi, ls)
-            if found:
-                plen, pwords = len(found), found
-                break
-        if plen:
-            best[pi] = (plen, 0, pwords)
-            continue
-        slen, swords = 0, None
-        for run in sub_runs:
-            found = _find_run(run, pi, ls)
-            if found:
-                slen, swords = len(found), found
-                break
-        if slen:
-            best[pi] = (0, slen, swords)
-            continue
-        if single:
-            for t in tokens:
-                if not re.search(r'[0-9]', t):
+            for pi in run_pages(run):
+                if pi in best:
+                    continue
+                found = _find_run(run, pi, ls)
+                if found:
+                    best[pi] = (len(run), 0, found) if prefix else (0, len(run), found)
+
+    scan(pre_runs, True)
+    scan(sub_runs, False)
+    if single and not best:
+        # lowest-priority anchor: a numeric token anywhere on the page.
+        for t in tokens:
+            if not re.search(r'[0-9]', t):
+                continue
+            for pi in tok_pages.get(t, ()):
+                if pi in best:
                     continue
                 for ws in page_lines[pi]:
-                    for w in ws:
-                        if w[0] == t:
-                            swords = [w]
-                            break
-                    if swords:
+                    hit = [w for w in ws if w[0] == t]
+                    if hit:
+                        best[pi] = (0, 1, [hit[0]])
                         break
-                if swords:
-                    break
-            if swords:
-                best[pi] = (0, 1, swords)
     return best
 
 def refine_on_page(tokens, pi):
