@@ -7,8 +7,9 @@ Outputs (under outdir):
 Usage:
   python eq_inventory.py input.docx outdir
 """
-import os, sys, re, csv, hashlib, zipfile, subprocess
+import os, sys, re, csv, hashlib, zipfile, subprocess, io
 import xml.etree.ElementTree as ET
+import olefile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from docx2md import wmf_to_png, _SYMBOL
@@ -59,8 +60,22 @@ def main():
         ctx = ptext(p)
         for o in p.iter(W + 'object'):
             pro = o.find('.//' + O + 'OLEObject')
-            if pro is None or 'Equation' not in (pro.get('ProgID') or ''):
+            if pro is None:
                 continue
+            prog = pro.get('ProgID') or ''
+            if 'Equation' not in prog:
+                # Some Equation 3.0 objects carry a truncated ProgID
+                # (observed: "Microsoft").  Detect them by the actual
+                # Equation Native stream instead.
+                otgt = rl.get(pro.get(R + 'id'))
+                if not otgt:
+                    continue
+                try:
+                    ob = z.read('word/' + otgt.lstrip('/'))
+                    if not olefile.OleFileIO(io.BytesIO(ob)).exists('Equation Native'):
+                        continue
+                except Exception:
+                    continue
             im = o.find('.//' + V + 'imagedata')
             if im is None:
                 continue
@@ -89,7 +104,12 @@ def main():
             src = png + ext
             with open(src, 'wb') as f:
                 f.write(d['data'])
-            ok = wmf_to_png(src, png, scale=3)
+            # A single failed GDI+ render at scale=3 is often transient or a
+            # canvas-size problem; retry smaller before calling it unreadable.
+            for scale in (3, 2, 1):
+                ok = wmf_to_png(src, png, scale=scale)
+                if ok:
+                    break
             try:
                 os.remove(src)
             except OSError:

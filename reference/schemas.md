@@ -74,7 +74,7 @@ md5,latex
 
 无法确定时 `latex` 留空，原因写 `notes.txt`。
 
-## eq_<spec>.csv（正式映射表）
+## equations.csv（正式映射表）
 
 ```csv
 md5,latex
@@ -83,4 +83,4 @@ md5,latex
 
 - 只收经复核的条目；
 - 任何修改都要跑工序 7 回归；
-- 建议另存 `eq_<spec>.audit.csv`：`md5,latex,source,reviewer,date`。
+- 建议另存 `equations.audit.csv`：`md5,latex,source,reviewer,date`。

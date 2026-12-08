@@ -152,15 +152,15 @@ def pdf_figure_crop(pdf, caption_prefix, dst):
     doc = fitz.open(pdf)
     target = _norm(caption_prefix)
     mnum = re.match(r'Figure\s*([0-9A-Za-z.\-]+)', caption_prefix)
-    num = _norm(mnum.group(1)) if mnum else None
+    num = _norm(mnum.group(1)).rstrip('.') if mnum else None
     for page in doc:
         blocks = [b for b in page.get_text('blocks') if b[6] == 0]
         hit = None
         for i, b in enumerate(blocks):
-            # only real captions: "Figure X:" — not body text like
-            # "Figure 5.4.2-1 shows the relation ..."
-            m = re.match(r'\s*Figure\s*([0-9A-Za-z.\-]+)\s*:', b[4] or '')
-            if m and (num is None or _norm(m.group(1)) == num):
+            # only real captions: "Figure X:" or "Figure X." — not body text
+            # like "Figure 5.4.2-1 shows the relation ..."
+            m = re.match(r'\s*Figure\s*([0-9A-Za-z.\-]+)\s*[:.]', b[4] or '')
+            if m and (num is None or _norm(m.group(1)).rstrip('.') == num):
                 hit = (i, b)
                 break
         if not hit:
@@ -184,6 +184,9 @@ def pdf_figure_crop(pdf, caption_prefix, dst):
 def main():
     args = [a for a in sys.argv[1:]]
     pdf = None
+    no_eq = '--no-equations' in args
+    if no_eq:
+        args.remove('--no-equations')
     if '--pdf' in args:
         i = args.index('--pdf')
         pdf = args[i + 1]
@@ -197,11 +200,19 @@ def main():
     imgs = docx_images(docx)
 
     pairs = []
-    # ---- equations: source render vs LaTeX render
+    # ---- equations: source render vs LaTeX render (one pair per unique image;
+    # 3GPP repeats the same formula dozens of times and the converter emits it
+    # once, so pairing every occurrence would produce thousands of duplicates)
     eq_no = 0
-    for k, im in enumerate(imgs):
-        if im['kind'] != 'ole' or im['md5'] not in eqmap:
+    seen_eq = set()
+    for k, im in (() if no_eq else enumerate(imgs)):
+        # every kind (ole / pict / drawing) that docx2md consults against the
+        # equation map is an equation; restrict by map membership, not kind.
+        if im['md5'] not in eqmap:
             continue
+        if im['md5'] in seen_eq:
+            continue
+        seen_eq.add(im['md5'])
         src = os.path.join(outdir, 'eq%02d_source.png' % k)
         out = os.path.join(outdir, 'eq%02d_output.png' % k)
         dst = os.path.join(outdir, 'eq%02d_pair.png' % k)
@@ -215,11 +226,24 @@ def main():
         pairs.append({'id': 'E%d' % eq_no, 'type': 'equation',
                       'md5': im['md5'], 'pair': dst})
 
-    # ---- figures: PDF crop vs md image
+    # ---- figures: PDF crop vs md image (dedupe by content md5; the converter
+    # emits each unique image once, so md refs are in first-emission order)
     md = open(md_path, encoding='utf-8').read()
-    emitted = [im for im in imgs
-               if not (im['kind'] == 'ole' and im['md5'] in eqmap)]
-    refs = re.findall(r'!\[[^\]]*\]\(([^)]+)\)', md)
+    emitted = []
+    seen_fig = set()
+    for im in imgs:
+        # docx2md converts any image whose bytes are in the equation map to
+        # LaTeX, for ole/pict/drawing alike; those must not be counted as
+        # figures or the emitted/md order drifts (e.g. drawing formulas).
+        if im['md5'] in eqmap:
+            continue
+        if im['md5'] in seen_fig:
+            continue
+        seen_fig.add(im['md5'])
+        emitted.append(im)
+    # dedupe refs by link (the converter emits one link per unique image but
+    # repeats it at every occurrence, while `emitted` is deduped by md5)
+    refs = list(dict.fromkeys(re.findall(r'!\[[^\]]*\]\(([^)]+)\)', md)))
     for idx, (im, ref) in enumerate(zip(emitted, refs)):
         src_png = os.path.join(outdir, 'fig%02d_source.png' % idx)
         ext = os.path.splitext(im['target'])[1].lower()
@@ -241,12 +265,12 @@ def main():
                 compose([('SOURCE  (PDF around "%s")' % cap.group(0), crop),
                          ('OUTPUT  (image in md)', md_img)], pair)
                 pairs.append({'id': 'F%d' % fig_no, 'type': 'figure',
-                              'caption': cap.group(0), 'pair': pair})
+                              'caption': cap.group(0), 'md5': im['md5'], 'pair': pair})
                 continue
         # fallback: compare source render with md image (validates extraction only)
         compose([('SOURCE  (%s)' % ext, src_png), ('OUTPUT  (image in md)', md_img)], pair)
         pairs.append({'id': 'F%d' % fig_no, 'type': 'figure-self',
-                      'caption': cap.group(0) if cap else '', 'pair': pair})
+                      'caption': cap.group(0) if cap else '', 'md5': im['md5'], 'pair': pair})
 
     manifest = os.path.join(outdir, 'pairs.json')
     with open(manifest, 'w', encoding='utf-8') as f:

@@ -31,3 +31,14 @@ out/
 # Tool scratch
 .playwright-mcp/
 _probe/
+
+# MTEF reference material / scratch
+.mtef_ref/
+
+# Local backups and one-off derived previews
+*.bak
+*.bak_*
+*.bak_before_*
+equations.csv.bak*
+equations.36213-*.csv
+equations.36213-*.json

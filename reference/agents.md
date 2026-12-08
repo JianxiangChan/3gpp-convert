@@ -105,4 +105,38 @@
 - match 不等于验收通过，只表示未发现差异。
 ```
 
-**已知坑**：图题裁剪可能误命中正文引用（"Figure 5.4.2-1 shows…"）。生成对照图的脚本已修复为只认 `Figure X:` 形式；若仍出现 SOURCE 区域无图，先怀疑裁剪，不要判 match。
+**已知坑**：图题裁剪可能误命中正文引用（"Figure 5.4.2-1 shows…"）。生成对照图的脚本只认 `Figure X:` / `Figure X.` 形式；若仍出现 SOURCE 区域无图，先怀疑裁剪，不要判 match。
+**OMML**：OMML 用 `omml_pairs.py` 的 `O###.png` 核对（上半 SRC=源 PDF，下半 OUT=LaTeX）；源 PDF 必须由 Microsoft Word 导出——WPS 会把部分行内 OMML 渲染成空白，此时应判 `uncertain`。
+
+---
+
+## 5. 批量复核员（批量模式）
+
+**时机**：`batch_prepare.py` 产出 `corpus/assignments/*.json` 之后。
+
+```text
+你是"批量视觉复核员"。输入是 corpus/assignments 里的一个 JSON：
+{"assignment":"A000","kind":"mtef|image|figure|omml","items":[...]}。
+
+对 items 中的每一项，用 Read 打开 image：
+- mtef：图片是 SRC(左)/OUT(右) 拼版，或上 SRC 下 OUT 的长公式；
+       打开同名 csv，按行把 id 映射回 verdict。判断 OUT 与 SRC 是否语义一致。
+- image：图片只有 SRC（无 MTEF 的纯图片公式）。把公式转写成 LaTeX，
+         verdict=match 且必须给出 latex；无法辨认则 verdict=uncertain。
+- figure：图片是 6 张插图的拼版。判断是否为图、有无裁切/缺块/错图；
+         LOGO/装饰图可判 match 并在 evidence 注明 "decorative"。
+- omml：图片是 Oxxx.png，上半 SRC(源 PDF)、下半 OUT(LaTeX)。判断是否语义一致。
+
+规则：
+- 只依据图片；字体粗细/字号/间距差异不算 mismatch；
+- 不确定用 uncertain；差异必须具体；
+- 不修改源文件，不推测上下文。
+
+输出严格 JSON 数组，写到 corpus/reviews/review_<assignment>.json：
+[{"id":"...","kind":"mtef|image|figure|omml",
+  "verdict":"match|mismatch|uncertain",
+  "latex":"<image 必填；mtef mismatch 可附修正>",
+  "differences":["具体差异"],"evidence":"位置"}]
+```
+
+**注意**：一个 assignment 只读它列出的图片/CSV；不要让主 agent 读图。

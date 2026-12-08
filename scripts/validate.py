@@ -24,30 +24,128 @@ O = '{urn:schemas-microsoft-com:office:office}'
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from docx2md import _SYMBOL  # Symbol-font PUA table, same as the converter
+from docx2md import _SYMBOL, _SYMBOL_HIGH, sym_text  # font glyph tables + w:sym decoder
 
 
-def norm_text(s):
-    # strip tags BEFORE unescaping: a literal "&lt;" must not become a tag
-    s = re.sub(r'<[^>]+>', '', s or '')
-    s = html.unescape(s)
+def map_pua_char(c):
+    o = ord(c)
+    if 0xF020 <= o <= 0xF07E:
+        return _SYMBOL[o - 0xF020]
+    if 0xF0A0 <= o <= 0xF0FF:
+        return _SYMBOL_HIGH.get(o - 0xF000, c)
+    return c
+
+
+def norm_text(s, strip_tags=True):
+    # Source w:t text has no HTML tags but legitimately contains literal '<'
+    # and '>' (3GPP comparisons like "UL frequency < DL frequency").  Only the
+    # md side carries tags/entities, so tag stripping is opt-in for md:
+    # stripping source text would eat everything between a literal '<' and the
+    # next '>' (a whole note span).
+    if strip_tags:
+        # Word auto-numbering/bullets are materialised by the converter
+        # ("- ", "1. ", "a. ") but do not exist in the source w:t text.
+        # Drop them at cell/paragraph starts and after <br/> (whitelisted
+        # "Word 自动编号/项目符号物化" transform).
+        s = re.sub(r'(?i)(^|<br\s*/?>)\s*(?:[-*•]\s+(?=\S)|\d+[.)]\s+(?=\S)|[A-Za-z]{1,4}\.\s+(?=\S))',
+                   r'\1', s or '')
+        # A <br/> separates content: keep a space so two adjacent formulas do
+        # not merge into a "$$" delimiter and swallow the text between them.
+        s = re.sub(r'(?i)<br\s*/?>', ' ', s)
+        # strip tags BEFORE unescaping: a literal "&lt;" must not become a tag
+        s = re.sub(r'<[^>]+>', '', s)
+        s = html.unescape(s)
+    else:
+        s = s or ''
     s = re.sub(r'\$\$.*?\$\$', '', s, flags=re.S)   # display math (may be multi-line)
     s = re.sub(r'\$[^$]*\$', '', s)                 # inline math
     out = []
     for c in s:
-        o = ord(c)
-        out.append(_SYMBOL[o - 0xF020] if 0xF020 <= o <= 0xF07E else c)
+        out.append(map_pua_char(c))
     s = ''.join(out)
     return re.sub(r'[\s ]+', '', s)
 
 
 def map_pua(s):
-    return ''.join(_SYMBOL[ord(c) - 0xF020] if 0xF020 <= ord(c) <= 0xF07E else c
-                   for c in (s or ''))
+    return ''.join(map_pua_char(c) for c in (s or ''))
 
 
 def toks(s):
     return re.findall(r'[A-Za-z0-9_.:/-]+|[^\sA-Za-z0-9_.:/-]', s)
+
+
+# Materialised Word list markers ("- ", "1. ", "a. ").  Applied to BOTH sides:
+# the converter materialises them, and the source sometimes carries the same
+# literal marker in w:t, so stripping symmetrically is the only stable rule.
+MARKER = re.compile(r'(?i)^\s*(?:[-*•]\s+(?=\S)|\d+[.)]\s+(?=\S)|[A-Za-z]{1,4}\.\s+(?=\S))')
+
+
+def strip_list_markers(s):
+    """Strip a materialised list marker at the start of each <w:br/>-separated
+    line.  The converter emits "<br/>- text" for an inline bullet paragraph;
+    the source batch text has no marker at all, so both are normalised here."""
+    return '\n'.join(MARKER.sub('', line) for line in (s or '').split('\n'))
+
+
+def _match_count(a, b, cap=60000):
+    """Total matched tokens, accelerated by trimming the common prefix/suffix.
+
+    Converted specs are near-identical to their source, so the differing
+    middle is normally tiny and SequenceMatcher runs on that only.  For a
+    pathological large middle we estimate on a strided sample instead of
+    hanging on a quadratic diff (the ratio is then only used for reporting;
+    the cells gate itself is exact equality).
+    """
+    if not a or not b:
+        return 0
+    n = min(len(a), len(b))
+    i = 0
+    while i < n and a[i] == b[i]:
+        i += 1
+    j = 0
+    while j < n - i and a[-1 - j] == b[-1 - j]:
+        j += 1
+    mid_a = a[i:len(a) - j] if j else a[i:]
+    mid_b = b[i:len(b) - j] if j else b[i:]
+    total = i + j
+    if not mid_a or not mid_b:
+        return total
+    if len(mid_a) + len(mid_b) <= cap:
+        sm = difflib.SequenceMatcher(None, mid_a, mid_b, autojunk=False)
+        total += sum(bl.size for bl in sm.get_matching_blocks())
+        return total
+    step = max(1, (len(mid_a) + len(mid_b)) // cap)
+    # autojunk for the sample: a huge pathological middle must not allocate a
+    # quadratic index (MemoryError on 1MB+ cell strings).
+    sm = difflib.SequenceMatcher(None, mid_a[::step], mid_b[::step], autojunk=True)
+    matched = sum(bl.size for bl in sm.get_matching_blocks()) * step
+    return total + min(matched, len(mid_a), len(mid_b))
+
+
+def seq_ratio(a, b, allow_full=True):
+    if a == b:
+        return 1.0
+    if not a or not b:
+        return 0.0
+    n = min(len(a), len(b))
+    i = 0
+    while i < n and a[i] == b[i]:
+        i += 1
+    j = 0
+    while j < n - i and a[-1 - j] == b[-1 - j]:
+        j += 1
+    mid_a = a[i:len(a) - j] if j else a[i:]
+    mid_b = b[i:len(b) - j] if j else b[i:]
+    if len(mid_a) + len(mid_b) <= 60000:
+        total = i + j + sum(bl.size for bl in difflib.SequenceMatcher(
+            None, mid_a, mid_b, autojunk=False).get_matching_blocks())
+        return 2.0 * total / (len(a) + len(b))
+    if allow_full:
+        # Scattered small differences leave a huge middle; a strided sample
+        # badly underestimates similarity.  The full autojunk diff is accurate
+        # and bounded (popular tokens are ignored).
+        return difflib.SequenceMatcher(None, a, b, autojunk=True).ratio()
+    return 2.0 * min(len(a), len(b)) / (len(a) + len(b))
 
 
 # ---------------- docx side ----------------
@@ -65,8 +163,12 @@ def read_docx(path):
                     out.append(ch.text or '')
                 elif ch.tag == W + 'tab':
                     out.append(' ')
+                elif ch.tag == W + 'br':
+                    out.append('\n')
                 elif ch.tag == W + 'noBreakHyphen':
                     out.append('-')
+                elif ch.tag == W + 'sym':
+                    out.append(sym_text(ch))
                 else:
                     walk(ch)
         walk(p)
@@ -83,12 +185,13 @@ def read_docx(path):
                 for tc in tr.findall(W + 'tc'):
                     pr = tc.find(W + 'tcPr')
                     gs = pr.find(W + 'gridSpan') if pr is not None else None
-                    cells.append((' '.join(ptext(p) for p in tc.findall(W + 'p')),
+                    cells.append((' '.join(
+                        strip_list_markers(ptext(p)) for p in tc.findall(W + 'p')),
                                   int(gs.get(W + 'val')) if gs is not None else 1))
                 rows.append(cells)
             tables.append(rows)
         elif el.tag == W + 'p':
-            t = ptext(el)
+            t = strip_list_markers(ptext(el))
             # mirror the converter: "5.2BOperating bands" -> "5.2B Operating bands"
             t = re.sub(r'^([0-9][0-9._A-Z]*?)(?=[A-Z][a-z])', r'\1 ', t)
             body_chunks.append(t)
@@ -117,8 +220,12 @@ def read_md(path, md_dir):
                 cs = re.search(r'colspan=["\']?(\d+)', at)
                 rs = re.search(r'rowspan=["\']?(\d+)', at)
                 # image/OLE -> PNG links are a whitelisted representation change;
-                # drop them before text comparison (same as body text).
+                # drop them before text comparison (same as body text).  Formulas
+                # are opaque on the source side too (w:object / m:oMath carry no
+                # w:t), so drop $...$ here exactly as read_md does for body text.
                 ctext = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', m.group(2))
+                ctext = re.sub(r'\$\$.*?\$\$', ' ', ctext, flags=re.S)
+                ctext = re.sub(r'\$[^$]*\$', ' ', ctext)
                 cells.append((ctext, int(cs.group(1)) if cs else 1,
                               int(rs.group(1)) if rs else 1))
             rows.append(cells)
@@ -130,7 +237,12 @@ def read_md(path, md_dir):
     body = re.sub(r'\$\$.*?\$\$', ' ', body, flags=re.S)   # display formulas
     body = re.sub(r'\$[^$]*\$', ' ', body)
     body = re.sub(r'</?su[bp]>', '', body)                 # keep "f<sub>1</sub>" -> "f1"
+    # Materialised Word numbering ("- ", "1. ", "1) ") is not in the source
+    # w:t text; strip it at line starts and after <br/> before tags vanish.
+    body = re.sub(r'(?i)(^|<br\s*/?>)\s*(?:[-*•]\s+(?=\S)|\d+[.)]\s+(?=\S)|[A-Za-z]{1,4}\.\s+(?=\S))',
+                  r'\1', body, flags=re.M)
     body = re.sub(r'<[^>]+>', ' ', body)
+    body = html.unescape(body)
     body = re.sub(r'^\s*#{1,6}\s*', '', body, flags=re.M)
     body = re.sub(r'^\s*(?:\d+\.|[-*])\s+', '', body, flags=re.M)
     body = re.sub(r'[*`]', '', body)
@@ -165,6 +277,18 @@ def main():
                 if len(row) >= 2 and row[0].strip() and not row[0].startswith('#'):
                     eqmap[row[0].strip().lower()] = row[1]
     mapped = 0
+    empty_count = 0
+    empty = set()
+    if a.eq_map:
+        ep = os.path.join(os.path.dirname(os.path.abspath(a.eq_map)),
+                          'empty_equations.csv')
+        if os.path.exists(ep):
+            import csv as _csv
+            with open(ep, encoding='utf-8-sig', newline='') as f:
+                for row in _csv.DictReader(f):
+                    m = (row.get('md5') or '').strip().lower()
+                    if m:
+                        empty.add(m)
     if eqmap:
         rels = {}
         for r in ET.fromstring(z.read('word/_rels/document.xml.rels')):
@@ -178,8 +302,11 @@ def main():
                 data = z.read('word/' + tgt.lstrip('/'))
             except KeyError:
                 continue
-            if hashlib.md5(data).hexdigest() in eqmap:
+            h = hashlib.md5(data).hexdigest()
+            if h in eqmap:
                 mapped += 1
+            elif h in empty:
+                empty_count += 1
 
     gates = {}
     failures = []
@@ -204,18 +331,22 @@ def main():
                                  'area': [grid_area_src(st), grid_area_md(mt)]})
 
     # --- cell text (normalized, concatenated in document order)
-    src_cells = ''.join(norm_text(c[0]) for t in src_tables for r in t for c in r)
+    src_cells = ''.join(norm_text(c[0], strip_tags=False) for t in src_tables for r in t for c in r)
     md_cells = ''.join(norm_text(c[0]) for t in md_tables for r in t for c in r)
-    cell_ratio = difflib.SequenceMatcher(None, src_cells, md_cells, autojunk=False).ratio()
-    gates['cells'] = {'pass': cell_ratio >= 0.9999 and len(src_cells) == len(md_cells),
+    cell_equal = src_cells == md_cells
+    cell_ratio = 1.0 if cell_equal else seq_ratio(src_cells, md_cells, allow_full=False)
+    gates['cells'] = {'pass': cell_equal,
                       'ratio': round(cell_ratio, 6),
                       'len_src': len(src_cells), 'len_out': len(md_cells)}
     if not gates['cells']['pass']:
         failures.append({'kind': 'cell_text', 'ratio': round(cell_ratio, 6)})
 
-    # --- body text
-    ta, tb = toks(map_pua(src_body)), toks(map_pua(md_body))
-    body_ratio = difflib.SequenceMatcher(None, ta, tb, autojunk=False).ratio() if ta else 1.0
+    # --- body text (content-only: drop whitespace and punctuation, which the
+    # converter legitimately adds/removes across runs, <br/> and formulas;
+    # compare the alphanumeric/Greek character stream)
+    ta = re.sub(r'[^0-9A-Za-zͰ-Ͽ]', '', map_pua(src_body))
+    tb = re.sub(r'[^0-9A-Za-zͰ-Ͽ]', '', map_pua(md_body))
+    body_ratio = seq_ratio(ta, tb) if ta else 1.0
     gates['text'] = {'pass': body_ratio >= a.text_threshold,
                      'ratio': round(body_ratio, 6), 'tokens_src': len(ta), 'tokens_out': len(tb)}
     if not gates['text']['pass']:
@@ -230,10 +361,12 @@ def main():
 
     # --- equations
     if eqmap:
-        gates['equations'] = {'pass': mapped == len(ole), 'ole': len(ole),
-                              'mapped': mapped, 'unmapped': len(ole) - mapped}
-        if mapped != len(ole):
-            failures.append({'kind': 'equation_unmapped', 'unmapped': len(ole) - mapped})
+        covered = mapped + empty_count
+        gates['equations'] = {'pass': covered == len(ole), 'ole': len(ole),
+                              'mapped': mapped, 'empty': empty_count,
+                              'unmapped': len(ole) - covered}
+        if covered != len(ole):
+            failures.append({'kind': 'equation_unmapped', 'unmapped': len(ole) - covered})
 
     result = {'docx': a.docx, 'md': a.md, 'gates': gates, 'failures': failures,
               'unsupported': {'textboxes': tb_count}}

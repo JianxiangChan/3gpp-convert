@@ -19,13 +19,29 @@ description: 3GPP 规范文档转换与验收流水线。用于把 .doc/.docx �
 TOOLS = scripts                 # 本 skill 自带脚本目录；下文 %TOOLS% 即指此处
   docx2md.py               # docx → markdown（原生 DOCX，表格/公式最保真；唯一转换后端）
   validate.py              # 结构校验（对源 docx 逐项比对）
-  merge_eq.py              # 合并公式转写结果，生成 eq_<spec>.csv
+  lint_md.py               # Markdown 可渲染性检查（块级公式进单元格、公式粘连、$ 不配对）
+  md_preview.py            # 整份 md → 独立 HTML 预览（公式转内联 SVG，离线）
+  g5_sampling.py           # 生成 G5 抽样清单 sampling.md + 可视化 sampling.html
+  merge_eq.py              # 合并公式转写结果，生成 equations.csv
   eq_inventory.py          # 提取源 docx 的 OLE 公式、渲染预览、写 inventory.csv
+  mtef2latex.py            # MTEF（Equation Editor 3.x / MathType）→ LaTeX，确定性解析
+  mtef_propose.py          # 工序 3：为未映射公式生成 MTEF 提案 + 已映射公式对照检查
+  mtef_compare.py          # MTEF 解析结果 vs equations.csv 的回归对照报告
   visual_pairs.py          # 生成公式/图片视觉对照图对 + pairs.json
+  omml_pairs.py            # OMML 公式：源 PDF 裁剪 vs LaTeX 渲染（locate.json/items.json）
+  compose_omml.py          # OMML 公式：合成对照图（供视觉核对员）
+  batch_prepare.py         # 批量/语料模式：转换全部文档 + 全局去重 + 拼版 + assignments
+  batch_finalize.py        # 批量/语料模式：合并 verdict → equations.csv + 重转 + 验收
+  render_src.py            # 并行渲染 docx 内所有图片（OLE/pict/drawing）→ PNG
+  compose_sheets.py        # 批量拼版（公式/图片公式/插图）
+  scan_picture_formulas.py # 扫描 md 实际引用的图片，筛出图片公式候选并拼版
   split_docx.ps1           # 按页拆分 docx（PowerShell + WPS COM）
   doc2docx.ps1             # .doc → .docx（WPS COM）+ 页数
+  doc2pdf.ps1              # docx → PDF（优先 Word，回退 WPS；OMML 必须用 Word）
   eqrender\render_latex.js # LaTeX → PNG（MathJax + resvg，离线）
-  eq_<spec>.csv            # 公式映射表（md5,latex）
+  eqrender\render_batch.js # LaTeX 批量 → PNG（供 omml_pairs/compose_omml）
+  eqrender\tex2svg.js      # LaTeX → 内联 SVG（MathJax，离线；供 md_preview/g5_sampling）
+  equations.csv            # 公式映射表（md5,latex）
 ```
 
 若迁移工具目录，只需改本节与 `reference/pipeline.md` 中的 `TOOLS` 路径。
@@ -35,10 +51,37 @@ TOOLS = scripts                 # 本 skill 自带脚本目录；下文 %TOOLS% 
 工序 1 使用 `docx2md.py`（原生 DOCX 解析，唯一转换后端）：
 
 ```bash
-python -I %TOOLS%\docx2md.py <input.docx> <out.md> --eq-map %TOOLS%\eq_<spec>.csv
+python -I %TOOLS%\docx2md.py <input.docx> <out.md> --eq-map %TOOLS%\equations.csv
 ```
 
-表格网格与源 XML 精确一致，公式走 `eq_<spec>.csv` 映射。后续工序（2–4.5）均基于此产物。
+表格网格与源 XML 精确一致，公式走 `equations.csv` 映射。后续工序（2–4.5）均基于此产物。
+
+## 公式提案（MTEF）
+
+OLE 公式的 `Equation Native` 流就是公式的结构化定义（Equation Editor 3.x 的 MTEF v3；MathType 4+ 的 v5），**不需要 OCR**。工序 3 先生成确定性提案：
+
+```bash
+python -I %TOOLS%\mtef_propose.py "%WORK%\<STEM>.docx" --eq-map %TOOLS%\equations.csv --outdir "%WORK%\eq_work"
+```
+
+产出：
+
+- `eq_work\mtef_proposals.csv`：未命中映射的 `md5,latex` 提案，可直接交给 `merge_eq.py`；
+- `eq_work\mtef_check.csv`：已映射公式的 `exact / equiv / mismatch` 对照。
+
+规则：
+
+- 提案必须由**另一个 agent** 对照 `eq_inventory.py` 渲染的原图复核后才能并入 `equations.csv`；不得自审、不得直接改 `.md`。
+- `mismatch` 不一定是解析错误：现有 AI 映射也可能抄错（大小写、上下标位置、`I/l`、`/` 与 `\frac`）。以源图为准。
+- **OLE 与显示图冲突以显示图为准**：`equations.csv` 保留显示值；冲突登记 `mtef_conflicts.csv`，
+  `mtef_compare.py` / `mtef_propose.py` 加 `--conflicts` 后标为 `override`，不再算未处理 mismatch。
+- 仅纯图片公式（无 MTEF）或解析失败时才回退到看图转写。OMML（`m:oMath`）由 `docx2md.py` 确定性转换，不走 MTEF；其视觉核对见工序 4.5。
+- **OMML 必须用 Word 导出的 PDF 做视觉核对**：WPS COM 导出 PDF 时会把部分行内 OMML 渲染成空白，对照无意义。用 `doc2pdf.ps1`（默认优先 Word，回退 WPS）；回退到 WPS 时，OMML 条目应标 `uncertain` 转人工，不得判 `match`。
+- 回归对照：
+
+```bash
+python -I %TOOLS%\mtef_compare.py "%WORK%\<STEM>.docx" --eq-map %TOOLS%\equations.csv --out "%WORK%\mtef_report.csv"
+```
 
 > 本 skill 只使用 docx2md（原生 DOCX 解析）；不采用 PDF/图像识别型转换器：它会拆分表格、公式为概率输出（命令粘连、丢下标等），保真度不足。
 
@@ -55,8 +98,11 @@ DIR\
     <STEM>.docx                   #   .doc→.docx 中间件
     manifest.json
     validation.json
+    lint.json
     findings.json
     acceptance.md
+    sampling.md / sampling.html   #   G5 清单 + 可视化对照页
+    preview.html                  #   整份文档的可视化预览（可选）
     profile.json / verdicts.json
     eq_work\                      #   inventory.csv / previews / proposals / render / compare
     pairs\                        #   视觉对照图 + pairs.json
@@ -75,20 +121,23 @@ DIR\
 | 0 | 入库 | 脚本 | `manifest.json` | 页数/表数/公式数已记录 |
 | 1 | 转换 | 脚本 | `.md` + `_media/` | 正常退出 |
 | 2 | 结构校验 | 脚本 | `validation.json` | 表数/行列/面积/文本 diff 全过 |
+| 2.5 | 可渲染性检查 | 脚本 | `lint.json` | 无块级公式进单元格、无公式粘连、无 `$` 不配对 |
 | 3 | 公式清点 | 脚本 + agent | `equations.csv` | 无未确认公式 |
+| 3.5 | 图片公式扫描 | 脚本 + agent | `candidates.csv` + 拼版 + 映射 | 每个候选有 formula/figure 处置 |
 | 4 | 差异仲裁 | agent | `findings.json` | 每条差异有归因与处置 |
 | 4.5 | 视觉对照 | agent | `verdicts.json` | 无未处理 mismatch/uncertain |
-| 5 | 抽样验收 | 人 | 签字报告 | 抽样全过 |
+| 5 | 抽样验收 | 人 | `sampling.md` + `sampling.html` + 签字报告 | 抽样全过 |
 | 6 | 发布 | 脚本 | RAG chunk + 验收报告 | 报告完整 |
 | 7 | 回归 | 脚本 | 回归报告 | 无新增差异 |
 
 ## 执行范围（默认全量）
 
-调用本 skill 时**默认为全量**：工序 0–4.5 全部执行。其中工序 3 对**未命中 `eq_<spec>.csv` 的公式自动转写 LaTeX 并做独立复核**，循环并入映射表、重跑转换，直到 `unmapped` 为空或每条都有明确处置（人工确认映射 / 标记为图片保留）。工序 5 抽样验收仍需人工签字。
+调用本 skill 时**默认为全量**：工序 0–4.5 全部执行。其中工序 3 对**未命中 `equations.csv` 的公式先用 MTEF 解析器生成 LaTeX 提案，再由独立复核确认**，循环并入映射表、重跑转换，直到 `unmapped` 为空或每条都有明确处置（人工确认映射 / 标记为图片保留）。工序 5 抽样验收仍需人工签字。
 
+- 公式提案由 `mtef_propose.py` 直接从 OLE 的 `Equation Native` 二进制（MTEF v3/v5）确定性生成；agent **不再从零看图转写**，只对提案做对照复核。无 MTEF（纯图片）或解析失败时才回退到看图转写。
 - 默认全量，无需用户在指令里特别说明；agent 不得自行降级为"只转换+校验"。
 - 若要缩减范围，用户须在指令中**明确**说，例如"只转换+结构校验"或"公式暂留图片、标未完成"；否则一律按全量执行。
-- 公式量大时仍按工序 3 分批（5–10 张/批）转写，并由**另一个 agent 独立复核**，不得自审、不得跳过复核。
+- 公式量大时仍按工序 3 分批（5–10 张/批）复核，并由**另一个 agent 独立复核**，不得自审、不得跳过复核。
 - 门禁照常：G3 未清零（仍有未处置公式）不得进入工序 6 发布，文档标记"未完成"。
 
 详细步骤见 `reference/pipeline.md`；验收标准见 `reference/validation.md`。
@@ -118,18 +167,67 @@ DIR\
 powershell -ExecutionPolicy Bypass -File %TOOLS%\doc2docx.ps1 -Path "%DIR%\%STEM%.doc" -OutPath "%WORK%\%STEM%.docx"
 
 # 1) 转换：最终 md/media 写到 DIR
-python -I %TOOLS%\docx2md.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" --eq-map %TOOLS%\eq_<spec>.csv
+python -I %TOOLS%\docx2md.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" --eq-map %TOOLS%\equations.csv
+
+# 1.5) 导出 PDF（视觉核对用；Word 优先，WPS 会丢行内 OMML）
+powershell -ExecutionPolicy Bypass -File %TOOLS%\doc2pdf.ps1 -Path "%WORK%\%STEM%.docx" -OutPath "%WORK%\source.pdf"
 
 # 2) 结构校验 → WORK
 python -I %TOOLS%\validate.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" --json "%WORK%\validation.json"
 
+# 2.5) 可渲染性检查 → WORK（exit 1 即 fail，先修转换器再继续）
+python -I %TOOLS%\lint_md.py "%DIR%\%STEM%_docx2md.md" --json "%WORK%\lint.json"
+
 # 3) 公式清点 → WORK\eq_work
 python -I %TOOLS%\eq_inventory.py "%WORK%\%STEM%.docx" "%WORK%\eq_work"
 
-# 4.5) 视觉对照 → WORK\pairs
-python -I %TOOLS%\visual_pairs.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" eq.csv "%WORK%\pairs" --pdf "%WORK%\source.pdf"
+# 4.5a) OMML 公式对照（文档含 m:oMath 时）→ WORK\eq_work\omml_pairs
+python -I %TOOLS%\omml_pairs.py "%WORK%" "%WORK%\%STEM%.docx" "%WORK%\source.pdf"
+node %TOOLS%\eqrender\render_batch.js "%WORK%\eq_work\omml_pairs\items.json" "%WORK%\eq_work\omml_pairs\render"
+python -I %TOOLS%\compose_omml.py "%WORK%"
+#      然后由视觉核对员读取 manifest.csv 与 Oxxx.png
+
+# 4.5b) 公式/插图视觉对照 → WORK\pairs
+python -I %TOOLS%\visual_pairs.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" "%TOOLS%\equations.csv" "%WORK%\pairs" --pdf "%WORK%\source.pdf"
 #      然后由视觉核对员读取 %WORK%\pairs\pairs.json 与其中图片
+
+# 5) G5 抽样清单：sampling.md + 可视化 sampling.html → WORK（人工核对签字）
+python -I %TOOLS%\g5_sampling.py "%WORK%\%STEM%.docx" "%DIR%\%STEM%_docx2md.md" "%WORK%\source.pdf" "%WORK%"
+
+# 可选：整份文档的可视化预览（公式转 SVG、表格渲染，离线）→ WORK\preview.html
+python -I %TOOLS%\md_preview.py "%DIR%\%STEM%_docx2md.md" "%WORK%\preview.html"
 ```
+
+## 批量 / 语料模式
+
+一次要处理一个规范族（例如 R14 的 17 个规范、几十个文档）时，不要为每个文档单独开会话。
+批量模式把执行单位提升为**根目录**：转换/校验/合并仍由脚本完成，复核由 agent 按
+`assignments` 批量完成，主会话只持有 verdict 摘要。
+
+```powershell
+$ROOT = "D:\ShaneChen\3GPP\R14"   # 其下是各规范子目录
+
+# 1) 准备：.doc→.docx、转换、校验、清点、全局去重、渲染、拼版、分配（不调用 agent）
+python -I %TOOLS%\batch_prepare.py "$ROOT" --workers 4
+
+# 2) 复核：一个会话里按 %ROOT%\corpus\assignments\*.json 起子 agent
+#    verdict 写到 %ROOT%\corpus\reviews\*.json
+
+# 3) 收尾：合并 verdict → equations.csv，重转全部文档，写验收
+python -I %TOOLS%\batch_finalize.py "$ROOT"
+
+# 4) 图片公式扫描：找出被误判为 figure 的大尺寸图片公式
+python -I %TOOLS%\scan_picture_formulas.py "$ROOT"
+#    按 corpus\picture_scan\assignments 起 agent 分类/转写，复核后并入 equations.csv，再重转
+```
+
+> 大尺寸公式图片会被 `batch_prepare.build_queue` 的尺寸启发式判成 `figure`，只做“图是否完整”的核对，**不会转写**。每轮批量必须跑 3.5 扫描，否则这批公式会一直是图片。
+
+- 队列按 **MTEF 流哈希**和**图片 md5** 全局去重，同一公式跨规范只复核一次。
+- `mtef` 拼 10 条/张；`image`（无 MTEF 的图片公式）4 条/张、需要看图转写；`figure` 6 张/图。
+- `batch_prepare.py` 不调用 agent；`batch_finalize.py` 会备份 `equations.csv`、冲突不覆盖、追加 audit。
+- 详细数据契约见 `reference/batch.md`；批量复核 prompt 见 `reference/agents.md`。
+- cover 只转换、不复核；文本框/内嵌文档仍是 `unsupported`，需在验收报告列出。
 
 ## 失败处理
 
